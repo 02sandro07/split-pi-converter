@@ -16,12 +16,76 @@ from scipy.linalg import expm
 # tr/tf : effektive Strom-Spannungs-Überlappzeit beim Ein-/Ausschalten [s]
 # Vsd   : Spannung beim Rückwärtsleiten in der Totzeit [V]
 # Vds   : Nennsperrspannung [V]                     Rth : Sperrschicht -> Umgebung [K/W]
+# pkg   : Gehäuse.  Ugs = 15 V bei Si: Der Treiber der Lehrplattform (UCC5350 + CRE1S0515) liefert 0/15 V.
 MOSFETS = {
-    "Si 60 V":  dict(Vds=60,  Rds=4.0e-3,  Qg=35e-9, Ugs=10, Qoss=35e-9, Qrr=40e-9, tr=10e-9, tf=8e-9,  Vsd=0.8, Rth=40),
-    "Si 80 V":  dict(Vds=80,  Rds=5.0e-3,  Qg=40e-9, Ugs=10, Qoss=45e-9, Qrr=60e-9, tr=12e-9, tf=10e-9, Vsd=0.8, Rth=40),
-    "Si 100 V": dict(Vds=100, Rds=7.0e-3,  Qg=45e-9, Ugs=10, Qoss=55e-9, Qrr=80e-9, tr=14e-9, tf=12e-9, Vsd=0.8, Rth=40),
-    "GaN 100 V": dict(Vds=100, Rds=7.0e-3, Qg=6e-9,  Ugs=5,  Qoss=25e-9, Qrr=0.0,   tr=2e-9,  tf=2e-9,  Vsd=2.0, Rth=30),
+    "Si 60 V":  dict(Vds=60,  Rds=4.0e-3,  Qg=35e-9, Ugs=15, Qoss=35e-9, Qrr=40e-9, tr=10e-9, tf=8e-9,  Vsd=0.8, Rth=40, pkg="D2PAK"),
+    "Si 80 V":  dict(Vds=80,  Rds=5.0e-3,  Qg=40e-9, Ugs=15, Qoss=45e-9, Qrr=60e-9, tr=12e-9, tf=10e-9, Vsd=0.8, Rth=40, pkg="D2PAK"),
+    "Si 100 V": dict(Vds=100, Rds=7.0e-3,  Qg=45e-9, Ugs=15, Qoss=55e-9, Qrr=80e-9, tr=14e-9, tf=12e-9, Vsd=0.8, Rth=40, pkg="D2PAK"),
+    "GaN 100 V": dict(Vds=100, Rds=7.0e-3, Qg=6e-9,  Ugs=5,  Qoss=25e-9, Qrr=0.0,   tr=2e-9,  tf=2e-9,  Vsd=2.0, Rth=30, pkg="LGA"),
 }
+
+# =============================================================================
+# Lehrplattform MCI ("Modular Power Converter Teaching Platform", Rev. 2.0, Schaltpläne 2026-12)
+# =============================================================================
+# Split-Pi laut Handbuch Tab. 6.1:  In -> P -> Sw -> P -> Sw -> P -> Out
+#   P (Passiv-Modul): 1 Spule WE-PD, 1 Elko WCAP-ASLI, 6 MLCC WCAP-CSGP, Hall-Stromsensor, Spannungsmessung
+#   Sw (Halbbrücke): 2 MOSFET D2PAK, isolierter Treiber UCC5350, 15 V aus CRE1S0515 (kein Bootstrap)
+PLATFORM = dict(
+    P_max=100.0,            # W   maximale Leistung (Handbuch)
+    I_port_max=5.0,         # A   maximaler Eingangsstrom (Handbuch)
+    U_port=(10.0, 50.0),    # V   Spannungsbereich (Handbuch)
+    pkg="D2PAK",            # Gehäuse für MOSFETs und Dioden auf dem Sw-Modul
+    I_sense=10.0,           # A   Hall-Sensor 0,2 V/A um 2,5 V -> ±12,5 A rechnerisch; ±10 A nutzbar (?)
+    n_mlcc=6,               # MLCC-Plätze pro P-Modul (C_MLCC1…6)
+    mlcc_size="1210",       # größte erlaubte MLCC-Größe (WCAP-CSGP 0805 … 1210)
+    C_mlcc_max=10e-6,       # F   größter 1210-X7R-Wert bei 50 V (typisch, im Würth-Katalog prüfen (?))
+    I_elko_max=0.25,        # A   Rippelstrom WCAP-ASLI 35/50 V bis 8 mm: 0,05 … 0,23 A (Würth-Katalog)
+    passive_other="0805",   # alle übrigen R und C
+)
+# WE-PD-Baugrößen, die auf das P-Modul passen (Würth-Katalog): Name -> Volumen [cm³]
+WE_PD_SIZES = {
+    "6033": 0.59 * 0.62 * 0.33, "6050": 0.59 * 0.62 * 0.50, "7332": 0.73 * 0.73 * 0.32,
+    "7345": 0.73 * 0.73 * 0.45, "1030": 1.0 * 1.0 * 0.30,   "1050": 1.0 * 1.0 * 0.50,
+    "1245": 1.2 * 1.2 * 0.45,   "1260": 1.2 * 1.2 * 0.60,   "1280": 1.2 * 1.2 * 0.80,
+    "1210": 1.2 * 1.2 * 1.00,   "1510": 1.5 * 1.5 * 1.00,
+}
+
+
+def we_pd_size(V):
+    """Kleinste WE-PD-Baugröße mit mindestens dem Volumen V [cm³]; None, wenn keine reicht."""
+    fits = [(v, n) for n, v in WE_PD_SIZES.items() if v >= V]
+    return min(fits)[1] if fits else None
+
+
+# WE-PD-Katalog (Würth-Webseite, gelesen 2026-12-15; vor der Bestellung im Datenblatt prüfen (?))
+# (Bestellnummer, Baugröße, L [H], I_R [A] (40 K Erwärmung), I_sat [A], DCR max [Ohm])
+WE_PD = [dict(code=c, size=sz, L=L * 1e-6, IR=ir, Isat=isat, DCR=r * 1e-3) for c, sz, L, ir, isat, r in [
+    ("7447706100", "1260", 10, 5.8, 7.8, 20),    ("7447707100", "1280", 10, 5.6, 11, 21),
+    ("7447706150", "1260", 15, 4.7, 6.4, 28),    ("7447707150", "1280", 15, 4.7, 9, 26.5),
+    ("7447706220", "1260", 22, 3.7, 5.2, 41),    ("7447707220", "1280", 22, 4, 7.4, 36),
+    ("7447706330", "1260", 33, 3, 4.2, 60),      ("7447707330", "1280", 33, 3.15, 6.1, 53),
+    ("7447706470", "1260", 47, 2.7, 3.6, 72),    ("7447707470", "1280", 47, 2.9, 5.1, 63),
+    ("7447706680", "1260", 68, 2.3, 3, 97),      ("7447707680", "1280", 68, 2.45, 4.2, 90),
+    ("7447706101", "1260", 100, 1.9, 2.5, 140),  ("7447707101", "1280", 100, 2.1, 3.5, 120),
+    ("7447706151", "1260", 150, 1.55, 2, 200),   ("7447707151", "1280", 150, 1.65, 2.8, 190),
+    ("7447706221", "1260", 220, 1.25, 1.7, 310), ("7447707221", "1280", 220, 1.35, 2.35, 265),
+    ("7447706331", "1260", 330, 1.05, 1.4, 450), ("7447707331", "1280", 330, 1.08, 1.9, 410),
+    ("7447706471", "1260", 470, 0.86, 1.15, 610), ("7447707471", "1280", 470, 0.93, 1.6, 540),
+    ("7447709471", "1210", 470, 1.4, 1.5, 560),  ("7447704471", "1510", 470, 1.3, 1.7, 500),
+    ("7447706102", "1260", 1000, 0.6, 0.8, 1250),
+]]
+for _p in WE_PD:
+    _p["V"] = WE_PD_SIZES[_p["size"]]
+
+
+def pick_we_pd(L_min, Isat_min, Irms):
+    """
+    WE-PD mit dem kleinsten DCR, für das gilt: L >= L_min, I_sat >= Isat_min(L), I_R >= Irms.
+    Isat_min ist eine Funktion von L (der Rippel und damit der Spitzenstrom hängen von L ab).
+    None, wenn kein Teil passt.
+    """
+    ok = [p for p in WE_PD if p["L"] >= L_min * (1 - 1e-9) and p["Isat"] >= Isat_min(p["L"]) and p["IR"] >= Irms]
+    return min(ok, key=lambda p: (p["DCR"], p["V"])) if ok else None
 
 # Spulen-Größenmodell: Volumen aus gespeicherter Energie, DCR skaliert mit der Baugröße
 IND_MODEL = dict(
@@ -60,13 +124,17 @@ def L_for_ripple(UM, D, I, r, fs):
     return UM * D * (1 - D) / (r * abs(I) * fs)
 
 
-def inductor(L, I, dI, fs, m=IND_MODEL):
-    """Größenmodell einer Speicherdrossel -> Volumen, DCR, Verluste."""
+def inductor(L, I, dI, fs, m=IND_MODEL, part=None):
+    """Größenmodell einer Speicherdrossel -> Volumen, DCR, Verluste.
+    part: Katalogteil (dict mit DCR, V) -> dann echter DCR und echtes Volumen statt Modell."""
     Ipk = abs(I) + dI / 2
     Irms = np.sqrt(I**2 + dI**2 / 12)
-    V = 0.5 * L * Ipk**2 / m["e_v"]                          # cm³
-    # DCR: gleiche Bauform, Strombelastbarkeit ~ Größe^(1/3)-Skalierung
-    DCR = m["DCR_ref"] * (m["V_ref"] / V) ** (1 / 3) if V > 0 else 0.0
+    if part is not None:
+        V, DCR = part["V"], part["DCR"]
+    else:
+        V = 0.5 * L * Ipk**2 / m["e_v"]                          # cm³
+        # DCR: gleiche Bauform, Strombelastbarkeit ~ Größe^(1/3)-Skalierung
+        DCR = m["DCR_ref"] * (m["V_ref"] / V) ** (1 / 3) if V > 0 else 0.0
     r_flux = (dI / 2) / max(Ipk, 1e-12)                      # Wechselfluss / Spitzenfluss
     r_flux_ref = (m["r_ref"] / 2) / (1 + m["r_ref"] / 2)
     Pcore = m["Pv_ref"] * (fs / m["f_ref"]) ** m["alpha"] * (r_flux / r_flux_ref) ** m["beta"] * V
@@ -151,10 +219,11 @@ def best_phase(DA, DB, IA, IB, dIA, dIB, n=73):
 # Arbeitspunkt-Verluste des gesamten Wandlers
 # =============================================================================
 def operating_point(UA, UB, P, UM, fs, LA, LB, mos, CM_ESR=5e-3, C_ESR=5e-3, t_dt=30e-9, phi_deg=0.0,
-                    with_breakdown=False):
+                    with_breakdown=False, partA=None, partB=None):
     """
     Verluste und Wirkungsgrad für Leistungsfluss A -> B (P > 0) oder B -> A (P < 0).
     Iterativ: Eingangsleistung = P_out + Verluste.
+    partA, partB: Katalogspulen (WE_PD); ohne Angabe gilt das Größenmodell.
     """
     Pout = abs(P)
     DA, DB = UA / UM, UB / UM
@@ -167,7 +236,7 @@ def operating_point(UA, UB, P, UM, fs, LA, LB, mos, CM_ESR=5e-3, C_ESR=5e-3, t_d
         dIA, dIB = ripple(UM, DA, LA, fs), ripple(UM, DB, LB, fs)
         hbA = halfbridge_losses(UM, IA, dIA, DA, fs, mos, t_dt)
         hbB = halfbridge_losses(UM, IB, dIB, DB, fs, mos, t_dt)
-        indA, indB = inductor(LA, IA, dIA, fs), inductor(LB, IB, dIB, fs)
+        indA, indB = inductor(LA, IA, dIA, fs, part=partA), inductor(LB, IB, dIB, fs, part=partB)
         sgn = 1 if P >= 0 else -1
         Icm = icm_rms(DA, DB, sgn * IA, sgn * IB, dIA, dIB, phi_deg)
         Pcap = Icm**2 * CM_ESR + (dIA**2 / 12 + dIB**2 / 12) * C_ESR
