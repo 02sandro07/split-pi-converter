@@ -1,0 +1,2836 @@
+Plecs {
+  Name          "simulation_hil"
+  Version       "4.7"
+  CircuitModel  "ContStateSpace"
+  StartTime     "0.0"
+  TimeSpan      "t_end"
+  Timeout       ""
+  Solver        "auto"
+  MaxStep       "Tsw/20"
+  InitStep      "-1"
+  FixedStep     "1e-3"
+  Refine        "1"
+  ZCStepSize    "1e-9"
+  RelTol        "1e-3"
+  AbsTol        "-1"
+  TurnOnThreshold "0"
+  SyncFixedStepTasks "2"
+  UseSingleCommonBaseRate "2"
+  LossVariableLimitExceededMsg "3"
+  NegativeSwitchLossMsg "3"
+  DivisionByZeroMsg "3"
+  StiffnessDetectionMsg "2"
+  MaxConsecutiveZCs "1000"
+  AlgebraicLoopWithStateMachineMsg "2"
+  AssertionAction "1"
+  InitializationCommands "%% Split-Pi HIL: Leistungsteil auf PLECS RT Box, Regler per Codegen auf STM32G474 (NUCLEO-G474RE)\nhw    = 0;   % 0 = HIL (RT Box + NUCLEO-Interface), 1 = Plattform (Control Module + echte Module)\nmodus = 1;   % 1 = A regelt u_M, B regelt u_B;  2 = S1A dauerhaft ein, nur B regelt u_B\n\n%% ---------- Leistungsteil (notebooks/dimensionierung_ergebnis.json)\nUqA = 24;   RiA = 0.05;\nUM  = 30;   UB  = 12;   Pn = 10;\nfs  = 70e3; Tsw = 1/fs; tdt = 30e-9;            % Schaltfrequenz, Totzeit\nLA  = 330e-6; LB = 220e-6; RLA = 0.41; RLB = 0.265;   % WE-PD 7447707331 / 7447707221\nCA  = 2.58e-6; CM = 5.9e-6; CB = 8.66e-6;       % MLCC wirksam (DC-Bias)\nP1  = 0.5*Pn;  P2 = Pn;  f_last = 50;           % Last springt mit 50 Hz zwischen P1 und P2\nR1  = UB^2/P1; R2 = UB^2/(P2 - P1);\nt_end = 40e-3;  t_ein = 1e-3;                   % Simulationsdauer, USER-Taster gedrueckt (Start)\n\n%% ---------- Messung wie Plattform-Module (Ausgang 0 ... 3.3 V)\nkU = 0.05;              % Spannung: Differenzverstaerker R2/R1 = 500/10k\nkI = 0.2;  I0 = 2.5;    % Strom: 2.5 V + 0.2 V/A\nIlim = 3.5;             % Abschaltung: |i| > Ilim (ADC-Grenze 4 A)\n\n%% ---------- RT Box\nTdisc = 2e-6;           % Rechenschritt Leistungsteil\nAO    = [0 4 1 2 3];    % Analog Out fuer [i_LA u_A i_LB u_M u_B]   (AO2 -> PA4: (?))\nDI_A  = [4 5];          % PWM Capture SW_A: HRTIM TU B CH1 (PA10) = DI 4, CH2 (PA11) = DI 5 (?)\nDI_B  = [22 23];        % PWM Capture SW_B: HRTIM TU C CH1 (PB12) = DI 22, CH2 (PB13) = DI 23 (?)\n\n%% ---------- STM32 ADC-Kanaele\nif hw == 0              % HIL: Pins am RT Box NUCLEO-Interface\n  ch_ADC1 = [1 7];      % i_LA PA0, u_A PC1\n  ch_ADC2 = [2 17];     % i_LB PA1, u_M PA4 (?)\n  ch_ADC3 = 12;         % u_B  PB0\n  ch_ADC5 = 2;          % frei (PA9)\nelse                    % Plattform: BNC am Control Module\n  ch_ADC1 = [1 5];      % i_LA PA0, u_A PB14\n  ch_ADC2 = [2 17];     % i_LB PA1, (PA4 frei)\n  ch_ADC3 = 1;          % u_B  PB1\n  ch_ADC5 = 2;          % u_M  PA9\nend\n\n%% ---------- Regler (wie simulation_mit_regler.plecs)\nfcI  = fs/15;  fcUB = fs/30;  fcUM = fs/70;\nkpIA = 2*pi*fcI*LA;   kiIA = kpIA*2*pi*fcI/5;\nkpIB = 2*pi*fcI*LB;   kiIB = kpIB*2*pi*fcI/5;\nkpUB = 2*pi*fcUB*CB;  kiUB = kpUB*2*pi*fcUB/4;\nkpUM = 2*pi*fcUM*CM;  kiUM = kpUM*2*pi*fcUM/4;\nImax  = 2.5*Pn/UB;    ImaxA = 2.5*Pn/UqA;       % Strombegrenzung\nZ0    = sqrt(LA/(CM+CA));  kd = 0.6/Z0;          % aktive Daempfung (modus 2)\nf0    = 1/(2*pi*sqrt(LA*(CM+CA)));  ad = exp(-2*pi*f0/5/fs);\nrampe = 2000;          % Sollwertrampe Anfahren in V/s"
+  InitialState  "1"
+  SystemState   ""
+  TaskingMode   "1"
+  TaskConfigurations ""
+  CodeGenParameterInlining "2"
+  CodeGenFloatingPointFormat "2"
+  CodeGenAbsTimeUsageMsg "3"
+  CodeGenBaseName ""
+  CodeGenOutputDir ""
+  CodeGenExtraOpts ""
+  CodeGenTarget "Generic"
+  CodeGenTargetSettings ""
+  ExtendedMatrixPrecision "1"
+  MatrixSignificanceCheck "2"
+  EnableStateSpaceSplitting "2"
+  DisplayStateSpaceSplitting "1"
+  DiscretizationMethod "2"
+  ExternalModeSettings ""
+  AlgebraicLoopMethod "1"
+  AlgebraicLoopTolerance "1e-6"
+  ScriptsDialogGeometry ""
+  ScriptsDialogSplitterPos "0"
+  Schematic {
+    Location      [50, 50; 900, 450]
+    ZoomFactor    1
+    SliderPosition [0, 0]
+    ShowBrowser   off
+    BrowserWidth  100
+    Component {
+      Type          Subsystem
+      Name          "Regler STM32G474"
+      Show          on
+      Position      [250, 150]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-70, -40; 70, 40]
+      TreatAsAtomicUnit on
+      SampleTime    "-1"
+      TaskingMode "2"
+      TaskConfigurations "AAAACQAAAAACAAAACAAAAAAEAAAAFABTAGEAbQBwAGwAZQBUAGkA"
+"bQBlAAAACgAAAAACADAAAAAIAE4AYQBtAGUAAAAKAAAAABIAQgBhAHMAZQAgAHQAYQBzAGsAAAAOA"
+"EQAZQBmAGEAdQBsAHQAAAABAAEAAAAIAEMAbwByAGUAAAACAAAAAAAAAAAIAAAAAAQAAAAUAFMAYQ"
+"BtAHAAbABlAFQAaQBtAGUAAAAKAAAAAAYAMAAuADUAAAAIAE4AYQBtAGUAAAAKAAAAACIATABvAHc"
+"AIABQAHIAaQBvAHIAaQB0AHkAIABUAGEAcwBrAAAADgBEAGUAZgBhAHUAbAB0AAAAAQAAAAAACABD"
+"AG8AcgBlAAAAAgAAAAAA"
+      CodeGenEnable on
+      CodeGenSampleTime "Tsw"
+      CodeGenDiscretizationMethod "2"
+      CodeGenTarget "STM32G4x"
+      CodeGenTargetSettings "AAAAfwAAAAAlUU1hcDxRU3RyaW5nLFFNYXA8UVN0cmluZyxRU"
+"3RyaW5nPiA+AAAAAAEAAAAQAFMAVABNADMAMgBHADQAeAAAABQAAAASAFUAcwBlAEkAbgB0AE8Acw"
+"BjAAAAAgAxAAAASgBVAFMARQBfAEQAQQBUAEEAXwBUAFkAUABFAFMAXwBGAE8AUgBfAFQAVQBOAEE"
+"AQgBMAEUAXwBQAEEAUgBBAE0ARQBUAEUAUgBTAAAAAgAxAAAAFgBUAGEAcwBrAEYAcgBlAHEAVABv"
+"AGwAAAACADEAAAAaAFQAQQBSAEcARQBUAF8ARABFAFYASQBDAEUAAAAiADUAfAAxADIANwAuADAAL"
+"gAwAC4AMQB8AC0AMQB8AC0AMQAAABIAUwB5AHMAQwBsAGsATQBIAHoAAAAGADEANwAwAAAAIABTAG"
+"EAbQBwAGwAZQBUAGkAbQBlAFIAZQBsAFQAbwBsAAAABgAxADAAMAAAAAwAUAByAG8AZwBJAGYAAAA"
+"CADEAAAAUAEkAbgBzAHQAYQBsAGwARABpAHIAAAAAAAAADgBHAGUAbgBPAG4AbAB5AAAAAgAwAAAA"
+"IgBFAHgAdABNAG8AZABlAFUAYQByAHQAVAB4AFAAbwByAHQAAAACADEAAAAgAEUAeAB0AE0AbwBkA"
+"GUAVQBhAHIAdABUAHgAUABpAG4AAAACADIAAAAiAEUAeAB0AE0AbwBkAGUAVQBhAHIAdABSAHgAUA"
+"BvAHIAdAAAAAIAMQAAACAARQB4AHQATQBvAGQAZQBVAGEAcgB0AFIAeABQAGkAbgAAAAIAMwAAACI"
+"ARQB4AHQATQBvAGQAZQBCAHUAZgBmAGUAcgBTAGkAegBlAAAACAAxADAAMAAwAAAAEgBFAHgAdABD"
+"AGwAawBNAEgAegAAAAIAOAAAABoARQBYAFQARQBSAE4AQQBMAF8ATQBPAEQARQAAAAIAMQAAAA4AR"
+"ABlAGIAdQBnAEkAZgAAAAIAMQAAAAgAQwBoAGkAcAAAAAIAMgAAAB4AQwBoAGUAYwBrAEYAbwByAF"
+"UAcABkAGEAdABlAHMAAAACADEAAAAOAEEAZABjAFYAUgBlAGYAAAAGADMALgAz"
+      CodeGenFloatingPointFormat "1"
+      CodeGenAbsTimeUsageMsg "1"
+      ExternalModeSettings "AAAAfwAAAAAWUU1hcDxRU3RyaW5nLFFTdHJpbmc+AAAAAAcAAA"
+"AYAFQAcgBpAGcAZwBlAHIAVgBhAGwAdQBlAAAAAgAxAAAAGABUAHIAaQBnAGcAZQByAEQAZQBsAGE"
+"AeQAAAAIAMAAAABwAVAByAGkAZwBnAGUAcgBDAGgAYQBuAG4AZQBsAAAABAAtADEAAAAWAFMAZQBu"
+"AHMAaQB0AGkAdgBpAHQAeQAAAAIAMQAAABYAUgBlAGYAcgBlAHMAaABSAGEAdABlAAAABAAyADAAA"
+"AAUAE4AdQBtAFMAYQBtAHAAbABlAHMAAAAIADgAMQA5ADIAAAAUAEQAZQBjAGkAbQBhAHQAaQBvAG"
+"4AAAACADE="
+      MaskDisplayLang "2"
+      MaskIconFrame on
+      MaskIconOpaque off
+      MaskIconRotates on
+      Terminal {
+        Type          Input
+        Position      [-70, -30]
+        Direction     left
+        Index         "1"
+      }
+      Terminal {
+        Type          Input
+        Position      [-70, -20]
+        Direction     left
+        Index         "2"
+      }
+      Terminal {
+        Type          Input
+        Position      [-70, -10]
+        Direction     left
+        Index         "3"
+      }
+      Terminal {
+        Type          Input
+        Position      [-70, 0]
+        Direction     left
+        Index         "4"
+      }
+      Terminal {
+        Type          Input
+        Position      [-70, 20]
+        Direction     left
+        Index         "5"
+      }
+      Terminal {
+        Type          Output
+        Position      [74, -10]
+        Direction     right
+        Index         "1"
+      }
+      Terminal {
+        Type          Output
+        Position      [74, 10]
+        Direction     right
+        Index         "2"
+      }
+      Schematic {
+        Location      [50, 50; 1100, 750]
+        ZoomFactor    1
+        SliderPosition [0, 0]
+        ShowBrowser   off
+        BrowserWidth  100
+        Component {
+          Type          Reference
+          SrcComponent  "STM32_Lib/HRTIM/HRTIM Master"
+          Name          "HRTIM Master"
+          Show          on
+          Position      [130, 60]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-45, -25; 45, 25]
+          Parameter {
+            Variable      "HrtimUnit"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "CarrierFreq"
+            Value         "fs"
+            Show          off
+          }
+          Parameter {
+            Variable      "CarrierFreqTol"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "VarFreq"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "OutputEnable"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "AdcTrigger"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "TaskTrigger"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "RepCtrPeriod"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "BurstMode"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "BurstFreq"
+            Value         "100"
+            Show          off
+          }
+          Parameter {
+            Variable      "TargetPortIndices"
+            Value         ""
+            Show          off
+          }
+          Terminal {
+            Type          EventOutput
+            Position      [49, 15]
+            Direction     right
+          }
+          Terminal {
+            Type          EventOutput
+            Position      [49, -15]
+            Direction     right
+          }
+          Terminal {
+            Type          Input
+            Position      [-45, -10]
+            Direction     left
+          }
+          Terminal {
+            Type          EventOutput
+            Position      [49, 0]
+            Direction     right
+          }
+          Terminal {
+            Type          Input
+            Position      [-45, 0]
+            Direction     left
+          }
+          Terminal {
+            Type          Input
+            Position      [-45, 10]
+            Direction     left
+          }
+        }
+        Component {
+          Type          From
+          Name          "From en M"
+          Show          off
+          Position      [45, 50]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "en"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Reference
+          SrcComponent  "STM32_Lib/HRTIM/HRTIM Timing Unit"
+          Name          "TU B (SW_A)"
+          Show          on
+          Position      [640, 160]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-45, -25; 45, 25]
+          Parameter {
+            Variable      "HrtimUnit"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "TimingUnit"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "ExternalSync"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "CarrierType"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "CarrierFreq"
+            Value         "fs"
+            Show          off
+          }
+          Parameter {
+            Variable      "CarrierFreqTol"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "PhaseShift"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "ShowEnable"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "ChMode"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "ChOutput"
+            Value         "3"
+            Show          off
+          }
+          Parameter {
+            Variable      "Polarity"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Ch1Polarity"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Ch2Polarity"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "DeadTime"
+            Value         "tdt"
+            Show          off
+          }
+          Parameter {
+            Variable      "IdleState1"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "IdleState2"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "AdcTrigger"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "TrigEvent"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "TaskTrigger"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "RepCtrPeriod"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "RepCtrEvent"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "BurstMode"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "TargetPortIndices"
+            Value         "6"
+            Show          off
+          }
+          Terminal {
+            Type          Input
+            Position      [-45, 0]
+            Direction     left
+          }
+          Terminal {
+            Type          Input
+            Position      [-45, -10]
+            Direction     left
+          }
+          Terminal {
+            Type          EventInput
+            Position      [0, -25]
+            Direction     up
+          }
+          Terminal {
+            Type          Input
+            Position      [-45, 10]
+            Direction     left
+          }
+          Terminal {
+            Type          EventOutput
+            Position      [49, 15]
+            Direction     right
+          }
+          Terminal {
+            Type          EventOutput
+            Position      [49, -15]
+            Direction     right
+          }
+        }
+        Component {
+          Type          Reference
+          SrcComponent  "STM32_Lib/HRTIM/HRTIM Timing Unit"
+          Name          "TU C (SW_B)"
+          Show          on
+          Position      [640, 300]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-45, -25; 45, 25]
+          Parameter {
+            Variable      "HrtimUnit"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "TimingUnit"
+            Value         "3"
+            Show          off
+          }
+          Parameter {
+            Variable      "ExternalSync"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "CarrierType"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "CarrierFreq"
+            Value         "fs"
+            Show          off
+          }
+          Parameter {
+            Variable      "CarrierFreqTol"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "PhaseShift"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "ShowEnable"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "ChMode"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "ChOutput"
+            Value         "3"
+            Show          off
+          }
+          Parameter {
+            Variable      "Polarity"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Ch1Polarity"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Ch2Polarity"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "DeadTime"
+            Value         "tdt"
+            Show          off
+          }
+          Parameter {
+            Variable      "IdleState1"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "IdleState2"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "AdcTrigger"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "TrigEvent"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "TaskTrigger"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "RepCtrPeriod"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "RepCtrEvent"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "BurstMode"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "TargetPortIndices"
+            Value         "7"
+            Show          off
+          }
+          Terminal {
+            Type          Input
+            Position      [-45, 0]
+            Direction     left
+          }
+          Terminal {
+            Type          Input
+            Position      [-45, -10]
+            Direction     left
+          }
+          Terminal {
+            Type          EventInput
+            Position      [0, -25]
+            Direction     up
+          }
+          Terminal {
+            Type          Input
+            Position      [-45, 10]
+            Direction     left
+          }
+          Terminal {
+            Type          EventOutput
+            Position      [49, 15]
+            Direction     right
+          }
+          Terminal {
+            Type          EventOutput
+            Position      [49, -15]
+            Direction     right
+          }
+        }
+        Component {
+          Type          From
+          Name          "From en dA"
+          Show          off
+          Position      [520, 130]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "en"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          From
+          Name          "From dA"
+          Show          off
+          Position      [540, 160]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "dA"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Constant
+          Name          "Phase dA"
+          Show          off
+          Position      [520, 190]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Frame         [-10, -10; 10, 10]
+          Parameter {
+            Variable      "Value"
+            Value         "0"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataType"
+            Value         "10"
+            Show          off
+          }
+        }
+        Component {
+          Type          From
+          Name          "From en dB"
+          Show          off
+          Position      [520, 270]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "en"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          From
+          Name          "From dB"
+          Show          off
+          Position      [540, 300]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "dB"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Constant
+          Name          "Phase dB"
+          Show          off
+          Position      [520, 330]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Frame         [-10, -10; 10, 10]
+          Parameter {
+            Variable      "Value"
+            Value         "0"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataType"
+            Value         "10"
+            Show          off
+          }
+        }
+        Component {
+          Type          Reference
+          SrcComponent  "STM32_Lib/Analog In (Triggered)"
+          Name          "ADC1"
+          Show          on
+          Position      [120, 200]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-25, -25; 25, 25]
+          Parameter {
+            Variable      "AdcUnit"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "TrigSrc"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "Input"
+            Value         "ch_ADC1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Scale"
+            Value         "[1/kI 1/kU]"
+            Show          off
+          }
+          Parameter {
+            Variable      "Offset"
+            Value         "[-I0/kI 0]"
+            Show          off
+          }
+          Parameter {
+            Variable      "AcqTimeSel"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "AcqTime"
+            Value         ""
+            Show          off
+          }
+          Parameter {
+            Variable      "BitRes"
+            Value         "12"
+            Show          off
+          }
+          Parameter {
+            Variable      "VoltageRef"
+            Value         "3.3"
+            Show          off
+          }
+          Parameter {
+            Variable      "TargetPortIndices"
+            Value         "1"
+            Show          off
+          }
+          Terminal {
+            Type          Output
+            Position      [29, 0]
+            Direction     right
+          }
+          Terminal {
+            Type          EventOutput
+            Position      [29, 15]
+            Direction     right
+          }
+          Terminal {
+            Type          EventInput
+            Position      [0, -25]
+            Direction     up
+          }
+        }
+        Component {
+          Type          Reference
+          SrcComponent  "STM32_Lib/Analog In (Triggered)"
+          Name          "ADC2"
+          Show          on
+          Position      [120, 270]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-25, -25; 25, 25]
+          Parameter {
+            Variable      "AdcUnit"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "TrigSrc"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "Input"
+            Value         "ch_ADC2"
+            Show          off
+          }
+          Parameter {
+            Variable      "Scale"
+            Value         "[1/kI 1/kU]"
+            Show          off
+          }
+          Parameter {
+            Variable      "Offset"
+            Value         "[-I0/kI 0]"
+            Show          off
+          }
+          Parameter {
+            Variable      "AcqTimeSel"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "AcqTime"
+            Value         ""
+            Show          off
+          }
+          Parameter {
+            Variable      "BitRes"
+            Value         "12"
+            Show          off
+          }
+          Parameter {
+            Variable      "VoltageRef"
+            Value         "3.3"
+            Show          off
+          }
+          Parameter {
+            Variable      "TargetPortIndices"
+            Value         "2"
+            Show          off
+          }
+          Terminal {
+            Type          Output
+            Position      [29, 0]
+            Direction     right
+          }
+          Terminal {
+            Type          EventOutput
+            Position      [29, 15]
+            Direction     right
+          }
+          Terminal {
+            Type          EventInput
+            Position      [0, -25]
+            Direction     up
+          }
+        }
+        Component {
+          Type          Reference
+          SrcComponent  "STM32_Lib/Analog In (Triggered)"
+          Name          "ADC3"
+          Show          on
+          Position      [120, 340]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-25, -25; 25, 25]
+          Parameter {
+            Variable      "AdcUnit"
+            Value         "3"
+            Show          off
+          }
+          Parameter {
+            Variable      "TrigSrc"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "Input"
+            Value         "ch_ADC3"
+            Show          off
+          }
+          Parameter {
+            Variable      "Scale"
+            Value         "1/kU"
+            Show          off
+          }
+          Parameter {
+            Variable      "Offset"
+            Value         "0"
+            Show          off
+          }
+          Parameter {
+            Variable      "AcqTimeSel"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "AcqTime"
+            Value         ""
+            Show          off
+          }
+          Parameter {
+            Variable      "BitRes"
+            Value         "12"
+            Show          off
+          }
+          Parameter {
+            Variable      "VoltageRef"
+            Value         "3.3"
+            Show          off
+          }
+          Parameter {
+            Variable      "TargetPortIndices"
+            Value         "3"
+            Show          off
+          }
+          Terminal {
+            Type          Output
+            Position      [29, 0]
+            Direction     right
+          }
+          Terminal {
+            Type          EventOutput
+            Position      [29, 15]
+            Direction     right
+          }
+          Terminal {
+            Type          EventInput
+            Position      [0, -25]
+            Direction     up
+          }
+        }
+        Component {
+          Type          Reference
+          SrcComponent  "STM32_Lib/Analog In (Triggered)"
+          Name          "ADC5"
+          Show          on
+          Position      [120, 410]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-25, -25; 25, 25]
+          Parameter {
+            Variable      "AdcUnit"
+            Value         "5"
+            Show          off
+          }
+          Parameter {
+            Variable      "TrigSrc"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "Input"
+            Value         "ch_ADC5"
+            Show          off
+          }
+          Parameter {
+            Variable      "Scale"
+            Value         "1/kU"
+            Show          off
+          }
+          Parameter {
+            Variable      "Offset"
+            Value         "0"
+            Show          off
+          }
+          Parameter {
+            Variable      "AcqTimeSel"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "AcqTime"
+            Value         ""
+            Show          off
+          }
+          Parameter {
+            Variable      "BitRes"
+            Value         "12"
+            Show          off
+          }
+          Parameter {
+            Variable      "VoltageRef"
+            Value         "3.3"
+            Show          off
+          }
+          Parameter {
+            Variable      "TargetPortIndices"
+            Value         "4"
+            Show          off
+          }
+          Terminal {
+            Type          Output
+            Position      [29, 0]
+            Direction     right
+          }
+          Terminal {
+            Type          EventOutput
+            Position      [29, 15]
+            Direction     right
+          }
+          Terminal {
+            Type          EventInput
+            Position      [0, -25]
+            Direction     up
+          }
+        }
+        Component {
+          Type          Reference
+          SrcComponent  "STM32_Lib/Control Task\\nTrigger"
+          Name          "Control Task\nTrigger"
+          Show          off
+          Position      [200, 355]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+        }
+        Component {
+          Type          Reference
+          SrcComponent  "STM32_Lib/Digital In"
+          Name          "USER (PC13)"
+          Show          on
+          Position      [120, 480]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-25, -20; 25, 20]
+          Parameter {
+            Variable      "Port"
+            Value         "3"
+            Show          off
+          }
+          Parameter {
+            Variable      "Pin"
+            Value         "13"
+            Show          off
+          }
+          Parameter {
+            Variable      "InputType"
+            Value         "3"
+            Show          off
+          }
+          Parameter {
+            Variable      "TargetPortIndices"
+            Value         "5"
+            Show          off
+          }
+          Terminal {
+            Type          Output
+            Position      [29, 0]
+            Direction     right
+          }
+        }
+        Component {
+          Type          SignalMux
+          Name          "Mux"
+          Show          off
+          Position      [280, 340]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Width"
+            Value         "[2 2 1 1 1]"
+            Show          off
+          }
+        }
+        Component {
+          Type          CScript
+          Name          "Regler"
+          Show          on
+          Position      [390, 340]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-40, -25; 40, 25]
+          Parameter {
+            Variable      "DialogGeometry"
+            Value         ""
+            Show          off
+          }
+          Parameter {
+            Variable      "NumInputs"
+            Value         "7"
+            Show          off
+          }
+          Parameter {
+            Variable      "NumOutputs"
+            Value         "3"
+            Show          off
+          }
+          Parameter {
+            Variable      "NumContStates"
+            Value         "0"
+            Show          off
+          }
+          Parameter {
+            Variable      "NumDiscStates"
+            Value         "0"
+            Show          off
+          }
+          Parameter {
+            Variable      "NumZCSignals"
+            Value         "0"
+            Show          off
+          }
+          Parameter {
+            Variable      "DirectFeedthrough"
+            Value         "0"
+            Show          off
+          }
+          Parameter {
+            Variable      "Ts"
+            Value         "Tsw"
+            Show          off
+          }
+          Parameter {
+            Variable      "Parameters"
+            Value         "Tsw kpIA kiIA kpIB kiIB kpUM kiUM kpUB kiUB Imax ImaxA kd ad modus hw UM UB rampe Ilim"
+            Show          off
+          }
+          Parameter {
+            Variable      "LangStandard"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "GnuExtensions"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "RuntimeCheck"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "Declarations"
+            Value         "/* Kaskadenregelung Split-Pi auf STM32G474, Aufruf einmal pro Taktperiode (ADC-Ende)\n   Eingang: [i_LA u_A | i_LB u_M(ADC2) | u_B | u_M(ADC5) | USER]\n   Ausgang: [D_A D_B en] */\n#include <math.h>\n#define TS    ParamRealData(0,0)\n#define KPIA  ParamRealData(1,0)\n#define KIIA  ParamRealData(2,0)\n#define KPIB  ParamRealData(3,0)\n#define KIIB  ParamRealData(4,0)\n#define KPUM  ParamRealData(5,0)\n#define KIUM  ParamRealData(6,0)\n#define KPUB  ParamRealData(7,0)\n#define KIUB  ParamRealData(8,0)\n#define IMAX  ParamRealData(9,0)\n#define IMAXA ParamRealData(10,0)\n#define KD    ParamRealData(11,0)\n#define AD    ParamRealData(12,0)\n#define MODUS ParamRealData(13,0)\n#define HW    ParamRealData(14,0)\n#define UMS   ParamRealData(15,0)\n#define UBS   ParamRealData(16,0)\n#define RAMPE ParamRealData(17,0)\n#define ILIM  ParamRealData(18,0)\n\nstatic double dA, dB, sIA, sIB, sUM, sUB, uMf, uMr, uBr, btn;\nstatic int en;"
+            Show          off
+          }
+          Parameter {
+            Variable      "StartFcn"
+            Value         "dA = 0; dB = 0; en = 0; btn = 1;\nsIA = 0; sIB = 0; sUM = 0; sUB = 0; uMf = 0; uMr = 0; uBr = 0;"
+            Show          off
+          }
+          Parameter {
+            Variable      "OutputFcn"
+            Value         "Output(0) = dA;\nOutput(1) = dB;\nOutput(2) = en;"
+            Show          off
+          }
+          Parameter {
+            Variable      "UpdateFcn"
+            Value         "double iA = Input(0), uA = Input(1), iB = Input(2), uB = Input(4);\ndouble uM = (HW > 0.5) ? Input(5) : Input(3);\ndouble e, vL, d, iBs, iAs;\n\n/* USER-Taster: steigende Flanke schaltet ein/aus, Einschalten startet bei den Messwerten */\nif (Input(6) > 0.5 && btn < 0.5) {\n  en = !en;\n  sIA = 0; sIB = 0; sUM = 0; sUB = 0; uMf = uM; uMr = uM; uBr = uB;\n}\nbtn = Input(6);\n\n/* Schutz: Ueberstrom / Ueberspannung -> aus (wieder ein mit Taster) */\nif (fabs(iA) > ILIM || fabs(iB) > ILIM || uM > 40 || uB > 18) en = 0;\nif (!en) { dA = 0; dB = 0; return; }\nif (uM < 1) uM = 1;\nif (uA < 1) uA = 1;\n\n/* Sollwertrampen */\nuBr += RAMPE*TS;  if (uBr > UBS) uBr = UBS;\nuMr += RAMPE*TS;  if (uMr > UMS) uMr = UMS;\n\n/* ---- Seite B: Spannungsregler u_B -> Stromregler i_LB */\ne = uBr - uB;  sUB += KIUB*TS*e;  iBs = KPUB*e + sUB;\nif (iBs > IMAX) { sUB -= iBs - IMAX; iBs = IMAX; }\nif (iBs < 0)    { sUB -= iBs;        iBs = 0; }\nuMf = AD*uMf + (1 - AD)*uM;\nif (MODUS > 1.5) iBs += KD*(uM - uMf);     /* aktive Daempfung */\ne = iBs - iB;  sIB += KIIB*TS*e;  vL = KPIB*e + sIB;\nd = (uB + vL)/uM;\nif (d > 0.95) { sIB -= (d - 0.95)*uM; d = 0.95; }\nif (d < 0)    { sIB -= d*uM;          d = 0; }\ndB = d;\n\n/* ---- Seite A */\nif (MODUS > 1.5) {\n  dA = 1;                                  /* S1A dauerhaft ein */\n} else {\n  e = uMr - uM;  sUM += KIUM*TS*e;\n  iAs = KPUM*e + sUM + uB*iB/uA;           /* Vorsteuerung: Leistung von B */\n  if (iAs > IMAXA)  { sUM -= iAs - IMAXA;  iAs = IMAXA; }\n  if (iAs < -IMAXA) { sUM -= iAs + IMAXA;  iAs = -IMAXA; }\n  e = iAs - iA;  sIA += KIIA*TS*e;  vL = KPIA*e + sIA;\n  d = (uA - vL)/uM;\n  if (d > 1)    { sIA += (d - 1)*uM;    d = 1; }\n  if (d < 0.05) { sIA += (d - 0.05)*uM; d = 0.05; }\n  dA = d;\n}"
+            Show          off
+          }
+          Parameter {
+            Variable      "DerivativeFcn"
+            Value         ""
+            Show          off
+          }
+          Parameter {
+            Variable      "TerminateFcn"
+            Value         ""
+            Show          off
+          }
+          Parameter {
+            Variable      "StoreCustomStateFcn"
+            Value         ""
+            Show          off
+          }
+          Parameter {
+            Variable      "RestoreCustomStateFcn"
+            Value         ""
+            Show          off
+          }
+        }
+        Component {
+          Type          SignalDemux
+          Name          "Demux"
+          Show          off
+          Position      [480, 340]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Width"
+            Value         "[1 1 1]"
+            Show          off
+          }
+        }
+        Component {
+          Type          Goto
+          Name          "Goto dA"
+          Show          off
+          Position      [540, 330]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "dA"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Goto
+          Name          "Goto dB"
+          Show          off
+          Position      [540, 340]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "dB"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Goto
+          Name          "Goto en"
+          Show          off
+          Position      [540, 350]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "en"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Scope
+          Name          "Scope Regler"
+          Show          on
+          Position      [560, 450]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Location      [100, 100; 900, 800]
+          Axes          "2"
+          TimeRange     "0"
+          ScrollingMode "1"
+          SingleTimeAxis "1"
+          Open          "0"
+          Ts            "-1"
+          SampleLimit   "0"
+          XAxisLabel    "t / s"
+          ShowLegend    "1"
+          Axis {
+            Name          "D_A, D_B, en"
+            AutoScale     1
+            MinValue      0
+            MaxValue      1
+            Signals       {}
+            SignalTypes   [ ]
+            AxisLabel     ""
+            Untangle      0
+            KeepBaseline  off
+            BaselineValue 0
+          }
+          Axis {
+            Name          "ADC: i_LA u_A i_LB u_M u_B u_M5 USER"
+            AutoScale     1
+            MinValue      0
+            MaxValue      1
+            Signals       {}
+            SignalTypes   [ ]
+            AxisLabel     ""
+            Untangle      0
+            KeepBaseline  off
+            BaselineValue 0
+          }
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "From en M"
+          SrcTerminal   1
+          DstComponent  "HRTIM Master"
+          DstTerminal   3
+        }
+        Connection {
+          Type          Event
+          SrcComponent  "HRTIM Master"
+          SrcTerminal   4
+          Points        [640, 60]
+          Branch {
+            DstComponent  "TU B (SW_A)"
+            DstTerminal   3
+          }
+          Branch {
+            Points        [760, 60; 760, 260; 640, 260]
+            DstComponent  "TU C (SW_B)"
+            DstTerminal   3
+          }
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "From en dA"
+          SrcTerminal   1
+          DstComponent  "TU B (SW_A)"
+          DstTerminal   2
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "From dA"
+          SrcTerminal   1
+          DstComponent  "TU B (SW_A)"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Phase dA"
+          SrcTerminal   1
+          DstComponent  "TU B (SW_A)"
+          DstTerminal   4
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "From en dB"
+          SrcTerminal   1
+          DstComponent  "TU C (SW_B)"
+          DstTerminal   2
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "From dB"
+          SrcTerminal   1
+          DstComponent  "TU C (SW_B)"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Phase dB"
+          SrcTerminal   1
+          DstComponent  "TU C (SW_B)"
+          DstTerminal   4
+        }
+        Connection {
+          Type          Event
+          SrcComponent  "TU B (SW_A)"
+          SrcTerminal   6
+          Points        [710, 145; 710, 120; 60, 120]
+          Branch {
+            Points        [60, 160]
+            Branch {
+              Points        [120, 160]
+              DstComponent  "ADC1"
+              DstTerminal   3
+            }
+            Branch {
+              Points        [60, 230]
+              Branch {
+                Points        [120, 230]
+                DstComponent  "ADC2"
+                DstTerminal   3
+              }
+              Branch {
+                Points        [60, 300]
+                Branch {
+                  Points        [120, 300]
+                  DstComponent  "ADC3"
+                  DstTerminal   3
+                }
+                Branch {
+                  Points        [60, 370; 120, 370]
+                  DstComponent  "ADC5"
+                  DstTerminal   3
+                }
+              }
+            }
+          }
+        }
+        Connection {
+          Type          Event
+          SrcComponent  "ADC3"
+          SrcTerminal   2
+          DstComponent  "Control Task\nTrigger"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "ADC1"
+          SrcTerminal   1
+          DstComponent  "Mux"
+          DstTerminal   2
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "ADC2"
+          SrcTerminal   1
+          DstComponent  "Mux"
+          DstTerminal   3
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "ADC3"
+          SrcTerminal   1
+          DstComponent  "Mux"
+          DstTerminal   4
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "ADC5"
+          SrcTerminal   1
+          DstComponent  "Mux"
+          DstTerminal   5
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "USER (PC13)"
+          SrcTerminal   1
+          DstComponent  "Mux"
+          DstTerminal   6
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Demux"
+          SrcTerminal   2
+          DstComponent  "Goto dA"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Demux"
+          SrcTerminal   3
+          DstComponent  "Goto dB"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Demux"
+          SrcTerminal   4
+          DstComponent  "Goto en"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Mux"
+          SrcTerminal   1
+          Points        [320, 340]
+          Branch {
+            DstComponent  "Regler"
+            DstTerminal   1
+          }
+          Branch {
+            Points        [320, 455]
+            DstComponent  "Scope Regler"
+            DstTerminal   2
+          }
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Regler"
+          SrcTerminal   2
+          Points        [450, 340]
+          Branch {
+            DstComponent  "Demux"
+            DstTerminal   1
+          }
+          Branch {
+            Points        [450, 445]
+            DstComponent  "Scope Regler"
+            DstTerminal   1
+          }
+        }
+      }
+    }
+    Component {
+      Type          Subsystem
+      Name          "Leistungsteil RT Box"
+      Show          on
+      Position      [560, 150]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-70, -40; 70, 40]
+      TreatAsAtomicUnit on
+      SampleTime    "-1"
+      TaskingMode "1"
+      CodeGenEnable on
+      CodeGenSampleTime "Tdisc"
+      CodeGenDiscretizationMethod "1"
+      CodeGenTarget "PLECS RT Box 1"
+      CodeGenTargetSettings "AAAAfwAAAAAlUU1hcDxRU3RyaW5nLFFNYXA8UVN0cmluZyxRU"
+"3RyaW5nPiA+AAAAAAEAAAAcAFAATABFAEMAUwAgAFIAVAAgAEIAbwB4ACAAMQAAACAAAAAgAHgAYw"
+"BwAFMAbABhAHYAZQBJAGQAZQBuAHQAaQB0AHkAAAACADEAAAAQAHgAYwBwAFMAbABhAHYAZQAAAAA"
+"AAAAeAHMAeQBuAGMAaAByAG8AbgBpAHoAZQBUAGkAbQBlAAAAAgAwAAAAGABzAHQAYQByAHQAdQBw"
+"AFMARgBQAF8ASAAAAAIAMAAAABgAcwB0AGEAcgB0AHUAcABTAEYAUABfAEcAAAACADAAAAAYAHMAd"
+"ABhAHIAdAB1AHAAUwBGAFAAXwBGAAAAAgAwAAAAGABzAHQAYQByAHQAdQBwAFMARgBQAF8ARQAAAA"
+"IAMAAAABgAcwB0AGEAcgB0AHUAcABTAEYAUABfAEQAAAACADAAAAAYAHMAdABhAHIAdAB1AHAAUwB"
+"GAFAAXwBDAAAAAgAwAAAAGABzAHQAYQByAHQAdQBwAFMARgBQAF8AQgAAAAIAMAAAABgAcwB0AGEA"
+"cgB0AHUAcABTAEYAUABfAEEAAAACADAAAAAaAHMAYQBtAHAAbABpAG4AZwBEAGUAbABhAHkAAAACA"
+"DAAAAAYAG0AYQB4AF8AbwB2AGUAcgByAHUAbgBzAAAAAgA1AAAAEgBtAGEAcwB0AGUAcgBTAEYAUA"
+"AAAAIAMQAAABIAZQBuAGEAYgBsAGUAWABDAFAAAAACADAAAAAkAGQAaQBnAGkAdABhAGwATwB1AHQ"
+"AcAB1AHQATABlAHYAZQBsAAAAAgAxAAAAEABjAGEAbgAyAFQAeABSAHgAAAACADEAAAAeAGMAYQBu"
+"ADIAVABlAHIAbQBpAG4AYQB0AGkAbwBuAAAAAgAyAAAAIgBjAGEAbgAyAFIAZQBjAG8AdgBlAHIAe"
+"QBEAGUAbABhAHkAAAACADAAAAAUAGMAYQBuADIARQBuAGEAYgBsAGUAAAACADAAAAAQAGMAYQBuAD"
+"IAQgBhAHUAZAAAAAwANQAwADAAMAAwADAAAAAQAGMAYQBuADEAVAB4AFIAeAAAAAIAMQAAAB4AYwB"
+"hAG4AMQBUAGUAcgBtAGkAbgBhAHQAaQBvAG4AAAACADIAAAAiAGMAYQBuADEAUgBlAGMAbwB2AGUA"
+"cgB5AEQAZQBsAGEAeQAAAAIAMAAAABQAYwBhAG4AMQBFAG4AYQBiAGwAZQAAAAIAMAAAABAAYwBhA"
+"G4AMQBCAGEAdQBkAAAADAA1ADAAMAAwADAAMAAAABwAYQBuAGEAbABvAGcAUwBhAG0AcABsAGkAbg"
+"BnAAAAAgAxAAAAIgBhAG4AYQBsAG8AZwBPAHUAdABwAHUAdABSAGEAbgBnAGUAAAACADEAAAAgAGE"
+"AbgBhAGwAbwBnAEkAbgBwAHUAdABSAGEAbgBnAGUAAAACADIAAABKAFUAUwBFAF8ARABBAFQAQQBf"
+"AFQAWQBQAEUAUwBfAEYATwBSAF8AVABVAE4AQQBCAEwARQBfAFAAQQBSAEEATQBFAFQARQBSAFMAA"
+"AACADEAAAAaAFQAQQBSAEcARQBUAF8ARABFAFYASQBDAEUAAAAAAAAAGgBFAFgAVABFAFIATgBBAE"
+"wAXwBNAE8ARABFAAAAAgAx"
+      CodeGenFloatingPointFormat "1"
+      ExternalModeSettings "AAAAfwAAAAAWUU1hcDxRU3RyaW5nLFFTdHJpbmc+AAAAAAcAAA"
+"AYAFQAcgBpAGcAZwBlAHIAVgBhAGwAdQBlAAAAAgA1AAAAGABUAHIAaQBnAGcAZQByAEQAZQBsAGE"
+"AeQAAAAwALQAxADAAMAAwADAAAAAcAFQAcgBpAGcAZwBlAHIAQwBoAGEAbgBuAGUAbAAAAAQALQAx"
+"AAAAFgBTAGUAbgBzAGkAdABpAHYAaQB0AHkAAAACADAAAAAWAFIAZQBmAHIAZQBzAGgAUgBhAHQAZ"
+"QAAAAQAMgAwAAAAFABOAHUAbQBTAGEAbQBwAGwAZQBzAAAABgAyADAAMAAAABQARABlAGMAaQBtAG"
+"EAdABpAG8AbgAAAAIAMQ=="
+      MaskDisplayLang "2"
+      MaskIconFrame on
+      MaskIconOpaque off
+      MaskIconRotates on
+      Terminal {
+        Type          Input
+        Position      [-70, -10]
+        Direction     left
+        Index         "1"
+      }
+      Terminal {
+        Type          Input
+        Position      [-70, 10]
+        Direction     left
+        Index         "2"
+      }
+      Terminal {
+        Type          Output
+        Position      [74, 0]
+        Direction     right
+        Index         "1"
+      }
+      Schematic {
+        Location      [50, 50; 1100, 750]
+        ZoomFactor    1
+        SliderPosition [0, 0]
+        ShowBrowser   off
+        BrowserWidth  100
+        Component {
+          Type          DCVoltageSource
+          Name          "UqA"
+          Show          on
+          Position      [40, 265]
+          Direction     down
+          Flipped       off
+          LabelPosition west
+          Parameter {
+            Variable      "V"
+            Value         "UqA"
+            Show          off
+          }
+        }
+        Component {
+          Type          Resistor
+          Name          "RiA"
+          Show          on
+          Position      [90, 200]
+          Direction     left
+          Flipped       off
+          LabelPosition north
+          Parameter {
+            Variable      "R"
+            Value         "RiA"
+            Show          off
+          }
+        }
+        Component {
+          Type          Capacitor
+          Name          "CA"
+          Show          on
+          Position      [140, 265]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "C"
+            Value         "CA"
+            Show          off
+          }
+          Parameter {
+            Variable      "v_init"
+            Value         "UqA"
+            Show          off
+          }
+        }
+        Component {
+          Type          Inductor
+          Name          "LA"
+          Show          on
+          Position      [200, 200]
+          Direction     left
+          Flipped       off
+          LabelPosition north
+          Parameter {
+            Variable      "L"
+            Value         "LA"
+            Show          off
+          }
+          Parameter {
+            Variable      "i_init"
+            Value         "0"
+            Show          off
+          }
+        }
+        Component {
+          Type          Resistor
+          Name          "RLA"
+          Show          on
+          Position      [260, 200]
+          Direction     left
+          Flipped       off
+          LabelPosition north
+          Parameter {
+            Variable      "R"
+            Value         "RLA"
+            Show          off
+          }
+        }
+        Component {
+          Type          Reference
+          SrcComponent  "Components/Electrical/Power Modules/HB1"
+          Name          "SW_A"
+          Show          on
+          Position      [330, 200]
+          Direction     up
+          Flipped       on
+          LabelPosition east
+          Frame         [-20, -50; 20, 50]
+          Parameter {
+            Variable      "semiSymbol"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "assert"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "switchModel"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "HighlightLevel"
+            Value         "0"
+            Show          off
+          }
+          Parameter {
+            Variable      "combineRevDiode"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Configuration"
+            Value         "2"
+            Show          off
+          }
+          Terminal {
+            Type          Input
+            Position      [-20, -30]
+            Direction     left
+          }
+          Terminal {
+            Type          Port
+            Position      [0, -55]
+            Direction     up
+          }
+          Terminal {
+            Type          Port
+            Position      [0, 55]
+            Direction     down
+          }
+          Terminal {
+            Type          Port
+            Position      [25, 0]
+            Direction     right
+          }
+          Terminal {
+            Type          Input
+            Position      [-20, 30]
+            Direction     left
+          }
+        }
+        Component {
+          Type          Capacitor
+          Name          "CM"
+          Show          on
+          Position      [420, 285]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "C"
+            Value         "CM"
+            Show          off
+          }
+          Parameter {
+            Variable      "v_init"
+            Value         "UqA"
+            Show          off
+          }
+        }
+        Component {
+          Type          Reference
+          SrcComponent  "Components/Electrical/Power Modules/HB1"
+          Name          "SW_B"
+          Show          on
+          Position      [520, 200]
+          Direction     up
+          Flipped       off
+          LabelPosition west
+          Frame         [-20, -50; 20, 50]
+          Parameter {
+            Variable      "semiSymbol"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "assert"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "switchModel"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "HighlightLevel"
+            Value         "0"
+            Show          off
+          }
+          Parameter {
+            Variable      "combineRevDiode"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Configuration"
+            Value         "2"
+            Show          off
+          }
+          Terminal {
+            Type          Input
+            Position      [-20, -30]
+            Direction     left
+          }
+          Terminal {
+            Type          Port
+            Position      [0, -55]
+            Direction     up
+          }
+          Terminal {
+            Type          Port
+            Position      [0, 55]
+            Direction     down
+          }
+          Terminal {
+            Type          Port
+            Position      [25, 0]
+            Direction     right
+          }
+          Terminal {
+            Type          Input
+            Position      [-20, 30]
+            Direction     left
+          }
+        }
+        Component {
+          Type          Inductor
+          Name          "LB"
+          Show          on
+          Position      [590, 200]
+          Direction     left
+          Flipped       off
+          LabelPosition north
+          Parameter {
+            Variable      "L"
+            Value         "LB"
+            Show          off
+          }
+          Parameter {
+            Variable      "i_init"
+            Value         "0"
+            Show          off
+          }
+        }
+        Component {
+          Type          Resistor
+          Name          "RLB"
+          Show          on
+          Position      [650, 200]
+          Direction     left
+          Flipped       off
+          LabelPosition north
+          Parameter {
+            Variable      "R"
+            Value         "RLB"
+            Show          off
+          }
+        }
+        Component {
+          Type          Capacitor
+          Name          "CB"
+          Show          on
+          Position      [710, 265]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "C"
+            Value         "CB"
+            Show          off
+          }
+          Parameter {
+            Variable      "v_init"
+            Value         "0"
+            Show          off
+          }
+        }
+        Component {
+          Type          Resistor
+          Name          "R1"
+          Show          on
+          Position      [780, 265]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "R"
+            Value         "R1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Resistor
+          Name          "R2"
+          Show          on
+          Position      [850, 240]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "R"
+            Value         "R2"
+            Show          off
+          }
+        }
+        Component {
+          Type          Switch
+          Name          "Lastschalter"
+          Show          on
+          Position      [850, 295]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "s_init"
+            Value         "0"
+            Show          off
+          }
+        }
+        Component {
+          Type          PulseGenerator
+          Name          "Lastwechsel"
+          Show          on
+          Position      [930, 295]
+          Direction     left
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Hi"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Lo"
+            Value         "0"
+            Show          off
+          }
+          Parameter {
+            Variable      "f"
+            Value         "f_last"
+            Show          off
+          }
+          Parameter {
+            Variable      "DutyCycle"
+            Value         "0.5"
+            Show          off
+          }
+          Parameter {
+            Variable      "Delay"
+            Value         "0"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataType"
+            Value         "10"
+            Show          off
+          }
+        }
+        Component {
+          Type          Reference
+          SrcComponent  "PLECSRTBoxLib/PWM Capture1"
+          Name          "PWM SW_A"
+          Show          on
+          Position      [80, 420]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-25, -20; 25, 20]
+          Parameter {
+            Variable      "channel"
+            Value         "DI_A"
+            Show          off
+          }
+          Parameter {
+            Variable      "polarity"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "inputType"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Ts"
+            Value         "Tdisc"
+            Show          off
+          }
+          Parameter {
+            Variable      "TargetPortIndices"
+            Value         "1"
+            Show          off
+          }
+          Terminal {
+            Type          Output
+            Position      [29, 0]
+            Direction     right
+          }
+        }
+        Component {
+          Type          SignalDemux
+          Name          "Demux SW_A"
+          Show          off
+          Position      [140, 420]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Width"
+            Value         "[1 1]"
+            Show          off
+          }
+        }
+        Component {
+          Type          Goto
+          Name          "Goto g SW_A"
+          Show          off
+          Position      [200, 410]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "gA"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Goto
+          Name          "Goto gn SW_A"
+          Show          off
+          Position      [200, 440]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "gnA"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Reference
+          SrcComponent  "PLECSRTBoxLib/PWM Capture1"
+          Name          "PWM SW_B"
+          Show          on
+          Position      [80, 500]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-25, -20; 25, 20]
+          Parameter {
+            Variable      "channel"
+            Value         "DI_B"
+            Show          off
+          }
+          Parameter {
+            Variable      "polarity"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "inputType"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Ts"
+            Value         "Tdisc"
+            Show          off
+          }
+          Parameter {
+            Variable      "TargetPortIndices"
+            Value         "2"
+            Show          off
+          }
+          Terminal {
+            Type          Output
+            Position      [29, 0]
+            Direction     right
+          }
+        }
+        Component {
+          Type          SignalDemux
+          Name          "Demux SW_B"
+          Show          off
+          Position      [140, 500]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Width"
+            Value         "[1 1]"
+            Show          off
+          }
+        }
+        Component {
+          Type          Goto
+          Name          "Goto g SW_B"
+          Show          off
+          Position      [200, 490]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "gB"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Goto
+          Name          "Goto gn SW_B"
+          Show          off
+          Position      [200, 520]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "gnB"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          From
+          Name          "From g SW_A"
+          Show          off
+          Position      [375, 170]
+          Direction     left
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "gA"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          From
+          Name          "From gn SW_A"
+          Show          off
+          Position      [375, 230]
+          Direction     left
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "gnA"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          From
+          Name          "From g SW_B"
+          Show          off
+          Position      [475, 170]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "gB"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          From
+          Name          "From gn SW_B"
+          Show          off
+          Position      [475, 230]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Tag"
+            Value         "gnB"
+            Show          off
+          }
+          Parameter {
+            Variable      "Visibility"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          PlecsProbe
+          Name          "Messung"
+          Show          on
+          Position      [360, 440]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Probe {
+            Component     "LA"
+            Path          ""
+            Signals       {"Inductor current"}
+          }
+          Probe {
+            Component     "CA"
+            Path          ""
+            Signals       {"Capacitor voltage"}
+          }
+          Probe {
+            Component     "LB"
+            Path          ""
+            Signals       {"Inductor current"}
+          }
+          Probe {
+            Component     "CM"
+            Path          ""
+            Signals       {"Capacitor voltage"}
+          }
+          Probe {
+            Component     "CB"
+            Path          ""
+            Signals       {"Capacitor voltage"}
+          }
+        }
+        Component {
+          Type          Reference
+          SrcComponent  "PLECSRTBoxLib/Analog Out1"
+          Name          "AO Messung"
+          Show          on
+          Position      [460, 440]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-25, -20; 25, 20]
+          Parameter {
+            Variable      "channel"
+            Value         "AO"
+            Show          off
+          }
+          Parameter {
+            Variable      "scale"
+            Value         "[kI kU kI kU kU]"
+            Show          off
+          }
+          Parameter {
+            Variable      "offset"
+            Value         "[I0 0 I0 0 0]"
+            Show          off
+          }
+          Parameter {
+            Variable      "minOutput"
+            Value         "0"
+            Show          off
+          }
+          Parameter {
+            Variable      "maxOutput"
+            Value         "3.3"
+            Show          off
+          }
+          Parameter {
+            Variable      "TargetPortIndices"
+            Value         "3"
+            Show          off
+          }
+          Terminal {
+            Type          Input
+            Position      [-25, 0]
+            Direction     left
+          }
+        }
+        Component {
+          Type          ElectricalModelSettings
+          Name          "Electrical\nModel Settings"
+          Show          off
+          Position      [560, 520]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "CodeGenSwitchingAlgorithm"
+            Value         "2"
+            Show          off
+          }
+          Parameter {
+            Variable      "CodeGenMatrixCodingStyle"
+            Value         "3"
+            Show          off
+          }
+          Parameter {
+            Variable      "CodeGenTopologies"
+            Value         "[]"
+            Show          off
+          }
+        }
+        Component {
+          Type          PlecsProbe
+          Name          "Spannungen"
+          Show          on
+          Position      [640, 420]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Probe {
+            Component     "CA"
+            Path          ""
+            Signals       {"Capacitor voltage"}
+          }
+          Probe {
+            Component     "CM"
+            Path          ""
+            Signals       {"Capacitor voltage"}
+          }
+          Probe {
+            Component     "CB"
+            Path          ""
+            Signals       {"Capacitor voltage"}
+          }
+        }
+        Component {
+          Type          PlecsProbe
+          Name          "Stroeme"
+          Show          on
+          Position      [640, 470]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Probe {
+            Component     "LA"
+            Path          ""
+            Signals       {"Inductor current"}
+          }
+          Probe {
+            Component     "LB"
+            Path          ""
+            Signals       {"Inductor current"}
+          }
+        }
+        Component {
+          Type          Scope
+          Name          "Scope Leistungsteil"
+          Show          on
+          Position      [740, 450]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Location      [100, 100; 900, 800]
+          Axes          "2"
+          TimeRange     "0"
+          ScrollingMode "1"
+          SingleTimeAxis "1"
+          Open          "0"
+          Ts            "-1"
+          SampleLimit   "0"
+          XAxisLabel    "t / s"
+          ShowLegend    "1"
+          Axis {
+            Name          "u_A, u_M, u_B"
+            AutoScale     1
+            MinValue      0
+            MaxValue      1
+            Signals       {}
+            SignalTypes   [ ]
+            AxisLabel     "V"
+            Untangle      0
+            KeepBaseline  off
+            BaselineValue 0
+          }
+          Axis {
+            Name          "i_LA, i_LB"
+            AutoScale     1
+            MinValue      0
+            MaxValue      1
+            Signals       {}
+            SignalTypes   [ ]
+            AxisLabel     "A"
+            Untangle      0
+            KeepBaseline  off
+            BaselineValue 0
+          }
+        }
+        Connection {
+          Type          Wire
+          SrcComponent  "UqA"
+          SrcTerminal   1
+          Points        [40, 200]
+          DstComponent  "RiA"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Wire
+          SrcComponent  "RiA"
+          SrcTerminal   2
+          Points        [140, 200]
+          Branch {
+            DstComponent  "CA"
+            DstTerminal   1
+          }
+          Branch {
+            DstComponent  "LA"
+            DstTerminal   1
+          }
+        }
+        Connection {
+          Type          Wire
+          SrcComponent  "LA"
+          SrcTerminal   2
+          DstComponent  "RLA"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Wire
+          SrcComponent  "RLA"
+          SrcTerminal   2
+          DstComponent  "SW_A"
+          DstTerminal   4
+        }
+        Connection {
+          Type          Wire
+          SrcComponent  "SW_A"
+          SrcTerminal   2
+          Points        [330, 60; 420, 60]
+          Branch {
+            DstComponent  "CM"
+            DstTerminal   1
+          }
+          Branch {
+            Points        [520, 60]
+            DstComponent  "SW_B"
+            DstTerminal   2
+          }
+        }
+        Connection {
+          Type          Wire
+          SrcComponent  "SW_B"
+          SrcTerminal   4
+          DstComponent  "LB"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Wire
+          SrcComponent  "LB"
+          SrcTerminal   2
+          DstComponent  "RLB"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Wire
+          SrcComponent  "RLB"
+          SrcTerminal   2
+          Points        [710, 200]
+          Branch {
+            DstComponent  "CB"
+            DstTerminal   1
+          }
+          Branch {
+            Points        [780, 200]
+            Branch {
+              DstComponent  "R1"
+              DstTerminal   1
+            }
+            Branch {
+              Points        [850, 200]
+              DstComponent  "R2"
+              DstTerminal   1
+            }
+          }
+        }
+        Connection {
+          Type          Wire
+          SrcComponent  "R2"
+          SrcTerminal   2
+          DstComponent  "Lastschalter"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Wire
+          SrcComponent  "UqA"
+          SrcTerminal   2
+          Points        [40, 330; 140, 330]
+          Branch {
+            DstComponent  "CA"
+            DstTerminal   2
+          }
+          Branch {
+            Points        [330, 330]
+            Branch {
+              DstComponent  "SW_A"
+              DstTerminal   3
+            }
+            Branch {
+              Points        [420, 330]
+              Branch {
+                DstComponent  "CM"
+                DstTerminal   2
+              }
+              Branch {
+                Points        [520, 330]
+                Branch {
+                  DstComponent  "SW_B"
+                  DstTerminal   3
+                }
+                Branch {
+                  Points        [710, 330]
+                  Branch {
+                    DstComponent  "CB"
+                    DstTerminal   2
+                  }
+                  Branch {
+                    Points        [780, 330]
+                    Branch {
+                      DstComponent  "R1"
+                      DstTerminal   2
+                    }
+                    Branch {
+                      Points        [850, 330]
+                      DstComponent  "Lastschalter"
+                      DstTerminal   2
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Lastwechsel"
+          SrcTerminal   1
+          DstComponent  "Lastschalter"
+          DstTerminal   3
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "PWM SW_A"
+          SrcTerminal   1
+          DstComponent  "Demux SW_A"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Demux SW_A"
+          SrcTerminal   2
+          DstComponent  "Goto g SW_A"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Demux SW_A"
+          SrcTerminal   3
+          DstComponent  "Goto gn SW_A"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "PWM SW_B"
+          SrcTerminal   1
+          DstComponent  "Demux SW_B"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Demux SW_B"
+          SrcTerminal   2
+          DstComponent  "Goto g SW_B"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Demux SW_B"
+          SrcTerminal   3
+          DstComponent  "Goto gn SW_B"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "From g SW_A"
+          SrcTerminal   1
+          DstComponent  "SW_A"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "From gn SW_A"
+          SrcTerminal   1
+          DstComponent  "SW_A"
+          DstTerminal   5
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "From g SW_B"
+          SrcTerminal   1
+          DstComponent  "SW_B"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "From gn SW_B"
+          SrcTerminal   1
+          DstComponent  "SW_B"
+          DstTerminal   5
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Messung"
+          SrcTerminal   1
+          DstComponent  "AO Messung"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Spannungen"
+          SrcTerminal   1
+          DstComponent  "Scope Leistungsteil"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Stroeme"
+          SrcTerminal   1
+          DstComponent  "Scope Leistungsteil"
+          DstTerminal   2
+        }
+      }
+    }
+    Component {
+      Type          Reference
+      SrcComponent  "Components/Control/Delays/Transport Delay"
+      Name          "Laufzeit RT Box"
+      Show          on
+      Position      [560, 260]
+      Direction     left
+      Flipped       off
+      LabelPosition south
+      Frame         [-15, -15; 15, 15]
+      Parameter {
+        Variable      "TimeDelaySource"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "T_d"
+        Value         "2*Tdisc"
+        Show          off
+      }
+      Parameter {
+        Variable      "T_d_max"
+        Value         "0.1"
+        Show          off
+      }
+      Parameter {
+        Variable      "y_init"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "buffer_size"
+        Value         "1024"
+        Show          off
+      }
+      Terminal {
+        Type          Output
+        Position      [19, 0]
+        Direction     right
+      }
+      Terminal {
+        Type          Input
+        Position      [-15, 0]
+        Direction     left
+      }
+      Terminal {
+        Type          Input
+        Position      [-15, 10]
+        Direction     left
+      }
+    }
+    Component {
+      Type          SignalDemux
+      Name          "Demux AO"
+      Show          off
+      Position      [460, 260]
+      Direction     left
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Width"
+        Value         "[1 1 1 1 1]"
+        Show          off
+      }
+    }
+    Component {
+      Type          SignalMux
+      Name          "Mux ADC1"
+      Show          off
+      Position      [120, 115]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Width"
+        Value         "[1 1]"
+        Show          off
+      }
+    }
+    Component {
+      Type          SignalMux
+      Name          "Mux ADC2"
+      Show          off
+      Position      [90, 135]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Width"
+        Value         "[1 1]"
+        Show          off
+      }
+    }
+    Component {
+      Type          Step
+      Name          "USER Taster"
+      Show          on
+      Position      [110, 200]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Time"
+        Value         "t_ein"
+        Show          off
+      }
+      Parameter {
+        Variable      "Before"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "After"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "10"
+        Show          off
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Regler STM32G474"
+      SrcTerminal   6
+      DstComponent  "Leistungsteil RT Box"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Regler STM32G474"
+      SrcTerminal   7
+      DstComponent  "Leistungsteil RT Box"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Leistungsteil RT Box"
+      SrcTerminal   3
+      Points        [680, 150; 680, 260]
+      DstComponent  "Laufzeit RT Box"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Laufzeit RT Box"
+      SrcTerminal   1
+      DstComponent  "Demux AO"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Demux AO"
+      SrcTerminal   2
+      Points        [400, 240; 400, 310; 40, 310; 40, 110]
+      DstComponent  "Mux ADC1"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Demux AO"
+      SrcTerminal   3
+      Points        [410, 250; 410, 320; 50, 320; 50, 120]
+      DstComponent  "Mux ADC1"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Demux AO"
+      SrcTerminal   4
+      Points        [420, 260; 420, 330; 30, 330; 30, 130]
+      DstComponent  "Mux ADC2"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Demux AO"
+      SrcTerminal   5
+      Points        [430, 270; 430, 340; 20, 340; 20, 140]
+      Branch {
+        DstComponent  "Mux ADC2"
+        DstTerminal   3
+      }
+      Branch {
+        Points        [20, 160; 180, 160]
+        DstComponent  "Regler STM32G474"
+        DstTerminal   4
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Demux AO"
+      SrcTerminal   6
+      Points        [440, 280; 440, 350; 160, 350; 160, 140]
+      DstComponent  "Regler STM32G474"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Mux ADC1"
+      SrcTerminal   1
+      DstComponent  "Regler STM32G474"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Mux ADC2"
+      SrcTerminal   1
+      DstComponent  "Regler STM32G474"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "USER Taster"
+      SrcTerminal   1
+      Points        [150, 200; 150, 170]
+      DstComponent  "Regler STM32G474"
+      DstTerminal   5
+    }
+    Annotation {
+      Name          "<html><body><p>Split-Pi HIL: Leistungsteil auf PLECS RT Box, Regler per Codegen auf STM32G474.<br>Offline simulieren: Ctrl+T. HIL: Leistungsteil -&gt; Coder -&gt; RT Box, Regler -&gt; Coder -&gt; Nucleo.<br>Einstellungen (hw, modus, Pins, Regler): Simulation &gt; Simulation Parameters &gt; Initialization.</p></body></html>"
+      Position      [380, 30]
+    }
+  }
+}
