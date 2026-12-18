@@ -23,7 +23,7 @@ Plecs {
   MaxConsecutiveZCs "1000"
   AlgebraicLoopWithStateMachineMsg "2"
   AssertionAction "1"
-  InitializationCommands "%% Split-Pi HIL: Leistungsteil auf PLECS RT Box, Regler per Codegen auf STM32G474 (NUCLEO-G474RE)\nhw    = 0;   % 0 = HIL (RT Box + NUCLEO-Interface), 1 = Plattform (Control Module + echte Module)\nmodus = 1;   % 1 = A regelt u_M, B regelt u_B;  2 = S1A dauerhaft ein, nur B regelt u_B\n\n%% ---------- Leistungsteil (notebooks/dimensionierung_ergebnis.json)\nUqA = 24;   RiA = 0.05;\nUM  = 30;   UB  = 12;   Pn = 10;\nfs  = 70e3; Tsw = 1/fs; tdt = 30e-9;            % Schaltfrequenz, Totzeit\nLA  = 330e-6; LB = 220e-6; RLA = 0.41; RLB = 0.265;   % WE-PD 7447707331 / 7447707221\nCA  = 2.58e-6; CM = 5.9e-6; CB = 8.66e-6;       % MLCC wirksam (DC-Bias)\nP1  = 0.5*Pn;  P2 = Pn;  f_last = 50;           % Last springt mit 50 Hz zwischen P1 und P2\nR1  = UB^2/P1; R2 = UB^2/(P2 - P1);\nt_end = 40e-3;  t_ein = 1e-3;                   % Simulationsdauer, USER-Taster gedrueckt (Start)\n\n%% ---------- Messung wie Plattform-Module (Ausgang 0 ... 3.3 V)\nkU = 0.05;              % Spannung: Differenzverstaerker R2/R1 = 500/10k\nkI = 0.2;  I0 = 2.5;    % Strom: 2.5 V + 0.2 V/A\nIlim = 3.5;             % Abschaltung: |i| > Ilim (ADC-Grenze 4 A)\n\n%% ---------- RT Box\nTdisc = 2e-6;           % Rechenschritt Leistungsteil\nAO    = [0 4 1 2 3];    % Analog Out fuer [i_LA u_A i_LB u_M u_B]   (AO2 -> PA4: (?))\nDI_A  = [4 5];          % PWM Capture SW_A: HRTIM TU B CH1 (PA10) = DI 4, CH2 (PA11) = DI 5 (?)\nDI_B  = [22 23];        % PWM Capture SW_B: HRTIM TU C CH1 (PB12) = DI 22, CH2 (PB13) = DI 23 (?)\n\n%% ---------- STM32 ADC-Kanaele\nif hw == 0              % HIL: Pins am RT Box NUCLEO-Interface\n  ch_ADC1 = [1 7];      % i_LA PA0, u_A PC1\n  ch_ADC2 = [2 17];     % i_LB PA1, u_M PA4 (?)\n  ch_ADC3 = 12;         % u_B  PB0\n  ch_ADC5 = 2;          % frei (PA9)\nelse                    % Plattform: BNC am Control Module\n  ch_ADC1 = [1 5];      % i_LA PA0, u_A PB14\n  ch_ADC2 = [2 17];     % i_LB PA1, (PA4 frei)\n  ch_ADC3 = 1;          % u_B  PB1\n  ch_ADC5 = 2;          % u_M  PA9\nend\n\n%% ---------- Regler (wie simulation_mit_regler.plecs)\nfcI  = fs/15;  fcUB = fs/30;  fcUM = fs/70;\nkpIA = 2*pi*fcI*LA;   kiIA = kpIA*2*pi*fcI/5;\nkpIB = 2*pi*fcI*LB;   kiIB = kpIB*2*pi*fcI/5;\nkpUB = 2*pi*fcUB*CB;  kiUB = kpUB*2*pi*fcUB/4;\nkpUM = 2*pi*fcUM*CM;  kiUM = kpUM*2*pi*fcUM/4;\nImax  = 2.5*Pn/UB;    ImaxA = 2.5*Pn/UqA;       % Strombegrenzung\nZ0    = sqrt(LA/(CM+CA));  kd = 0.6/Z0;          % aktive Daempfung (modus 2)\nf0    = 1/(2*pi*sqrt(LA*(CM+CA)));  ad = exp(-2*pi*f0/5/fs);\nrampe = 2000;          % Sollwertrampe Anfahren in V/s"
+  InitializationCommands "%% Split-Pi HIL: Leistungsteil auf PLECS RT Box, Regler per Codegen auf STM32G474 (NUCLEO-G474RE)\nhw    = 0;   % 0 = HIL (RT Box + NUCLEO-Interface), 1 = Plattform (Control Module + echte Module)\nmodus = 1;   % 1 = A regelt u_M, B regelt u_B;  2 = S1A dauerhaft ein, nur B regelt u_B\n\n%% ---------- Leistungsteil (notebooks/dimensionierung_ergebnis.json)\nUqA = 24;   RiA = 0.05;\nUM  = 30;   UB  = 12;   Pn = 10;\nfs  = 70e3; Tsw = 1/fs; tdt = 30e-9;            % Schaltfrequenz, Totzeit\nLA  = 330e-6; LB = 220e-6; RLA = 0.41; RLB = 0.265;   % WE-PD 7447707331 / 7447707221\nCA  = 2.58e-6; CM = 5.9e-6; CB = 8.66e-6;       % MLCC wirksam (DC-Bias)\nP1  = 0.5*Pn;  P2 = Pn;  f_last = 50;           % Last springt mit 50 Hz zwischen P1 und P2\nR1  = UB^2/P1; R2 = UB^2/(P2 - P1);\nt_end = 40e-3;  t_ein = 1e-3;                   % Simulationsdauer, USER-Taster gedrueckt (Start)\n\n%% ---------- Messung wie Plattform-Module (Ausgang 0 ... 3.3 V)\nkU = 0.05;  U0 = 0;     % Spannung: u_ADC = U0 + kU*u  (Handbuch: 0.05, kein Offset)\n                        % Schaltplan Rev 2.0 (Referenz 2.5 V ueber R10): U0 = 2.5, kU = -0.05 (?) -> am Board pruefen\nkI = 0.2;  I0 = 2.5;    % Strom: 2.5 V + 0.2 V/A\nIlim = 3.5;             % Abschaltung: |i| > Ilim (ADC-Grenze 4 A)\n\n%% ---------- RT Box\nTdisc = 2e-6;           % Rechenschritt Leistungsteil\nAO    = [0 4 1 2 3];    % Analog Out fuer [i_LA u_A i_LB u_M u_B]   (AO2 -> PA4: (?))\nDI_A  = [4 5];          % PWM Capture SW_A: HRTIM TU B CH1 (PA10) = DI 4, CH2 (PA11) = DI 5 (?)\nDI_B  = [22 23];        % PWM Capture SW_B: HRTIM TU C CH1 (PB12) = DI 22, CH2 (PB13) = DI 23 (?)\n\n%% ---------- STM32 ADC-Kanaele\nif hw == 0              % HIL: Pins am RT Box NUCLEO-Interface\n  ch_ADC1 = [1 7];      % i_LA PA0, u_A PC1\n  ch_ADC2 = [2 17];     % i_LB PA1, u_M PA4 (?)\n  ch_ADC3 = 12;         % u_B  PB0\n  ch_ADC5 = 2;          % frei (PA9)\nelse                    % Plattform: BNC am Control Module\n  ch_ADC1 = [1 5];      % i_LA PA0, u_A PB14\n  ch_ADC2 = [2 17];     % i_LB PA1, (PA4 frei)\n  ch_ADC3 = 1;          % u_B  PB1\n  ch_ADC5 = 2;          % u_M  PA9\nend\n\n%% ---------- Regler (wie simulation_mit_regler.plecs)\nfcI  = fs/15;  fcUB = fs/30;  fcUM = fs/70;\nkpIA = 2*pi*fcI*LA;   kiIA = kpIA*2*pi*fcI/5;\nkpIB = 2*pi*fcI*LB;   kiIB = kpIB*2*pi*fcI/5;\nkpUB = 2*pi*fcUB*CB;  kiUB = kpUB*2*pi*fcUB/4;\nkpUM = 2*pi*fcUM*CM;  kiUM = kpUM*2*pi*fcUM/4;\nImax  = 2.5*Pn/UB;    ImaxA = 2.5*Pn/UqA;       % Strombegrenzung\nZ0    = sqrt(LA/(CM+CA));  kd = 0.6/Z0;          % aktive Daempfung (modus 2)\nf0    = 1/(2*pi*sqrt(LA*(CM+CA)));  ad = exp(-2*pi*f0/5/fs);\nrampe = 2000;          % Sollwertrampe Anfahren in V/s"
   InitialState  "1"
   SystemState   ""
   TaskingMode   "1"
@@ -154,7 +154,7 @@ Plecs {
           SrcComponent  "STM32_Lib/HRTIM/HRTIM Master"
           Name          "HRTIM Master"
           Show          on
-          Position      [130, 60]
+          Position      [840, 60]
           Direction     up
           Flipped       off
           LabelPosition south
@@ -249,7 +249,7 @@ Plecs {
           Type          From
           Name          "From en M"
           Show          off
-          Position      [45, 50]
+          Position      [755, 50]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -269,7 +269,7 @@ Plecs {
           SrcComponent  "STM32_Lib/HRTIM/HRTIM Timing Unit"
           Name          "TU B (SW_A)"
           Show          on
-          Position      [640, 160]
+          Position      [840, 190]
           Direction     up
           Flipped       off
           LabelPosition south
@@ -425,7 +425,7 @@ Plecs {
           SrcComponent  "STM32_Lib/HRTIM/HRTIM Timing Unit"
           Name          "TU C (SW_B)"
           Show          on
-          Position      [640, 300]
+          Position      [840, 370]
           Direction     up
           Flipped       off
           LabelPosition south
@@ -580,7 +580,7 @@ Plecs {
           Type          From
           Name          "From en dA"
           Show          off
-          Position      [520, 130]
+          Position      [710, 155]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -599,7 +599,7 @@ Plecs {
           Type          From
           Name          "From dA"
           Show          off
-          Position      [540, 160]
+          Position      [710, 190]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -618,7 +618,7 @@ Plecs {
           Type          Constant
           Name          "Phase dA"
           Show          off
-          Position      [520, 190]
+          Position      [715, 225]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -638,7 +638,7 @@ Plecs {
           Type          From
           Name          "From en dB"
           Show          off
-          Position      [520, 270]
+          Position      [710, 335]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -657,7 +657,7 @@ Plecs {
           Type          From
           Name          "From dB"
           Show          off
-          Position      [540, 300]
+          Position      [710, 370]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -676,7 +676,7 @@ Plecs {
           Type          Constant
           Name          "Phase dB"
           Show          off
-          Position      [520, 330]
+          Position      [715, 405]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -697,7 +697,7 @@ Plecs {
           SrcComponent  "STM32_Lib/Analog In (Triggered)"
           Name          "ADC1"
           Show          on
-          Position      [120, 200]
+          Position      [140, 150]
           Direction     up
           Flipped       off
           LabelPosition south
@@ -724,7 +724,7 @@ Plecs {
           }
           Parameter {
             Variable      "Offset"
-            Value         "[-I0/kI 0]"
+            Value         "[-I0/kI -U0/kU]"
             Show          off
           }
           Parameter {
@@ -773,7 +773,7 @@ Plecs {
           SrcComponent  "STM32_Lib/Analog In (Triggered)"
           Name          "ADC2"
           Show          on
-          Position      [120, 270]
+          Position      [140, 240]
           Direction     up
           Flipped       off
           LabelPosition south
@@ -800,7 +800,7 @@ Plecs {
           }
           Parameter {
             Variable      "Offset"
-            Value         "[-I0/kI 0]"
+            Value         "[-I0/kI -U0/kU]"
             Show          off
           }
           Parameter {
@@ -849,7 +849,7 @@ Plecs {
           SrcComponent  "STM32_Lib/Analog In (Triggered)"
           Name          "ADC3"
           Show          on
-          Position      [120, 340]
+          Position      [140, 330]
           Direction     up
           Flipped       off
           LabelPosition south
@@ -876,7 +876,7 @@ Plecs {
           }
           Parameter {
             Variable      "Offset"
-            Value         "0"
+            Value         "-U0/kU"
             Show          off
           }
           Parameter {
@@ -925,7 +925,7 @@ Plecs {
           SrcComponent  "STM32_Lib/Analog In (Triggered)"
           Name          "ADC5"
           Show          on
-          Position      [120, 410]
+          Position      [140, 420]
           Direction     up
           Flipped       off
           LabelPosition south
@@ -952,7 +952,7 @@ Plecs {
           }
           Parameter {
             Variable      "Offset"
-            Value         "0"
+            Value         "-U0/kU"
             Show          off
           }
           Parameter {
@@ -999,9 +999,9 @@ Plecs {
         Component {
           Type          Reference
           SrcComponent  "STM32_Lib/Control Task\\nTrigger"
-          Name          "Control Task\nTrigger"
+          Name          "Control Task"
           Show          off
-          Position      [200, 355]
+          Position      [230, 465]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -1011,7 +1011,7 @@ Plecs {
           SrcComponent  "STM32_Lib/Digital In"
           Name          "USER (PC13)"
           Show          on
-          Position      [120, 480]
+          Position      [140, 510]
           Direction     up
           Flipped       off
           LabelPosition south
@@ -1046,10 +1046,11 @@ Plecs {
           Type          SignalMux
           Name          "Mux"
           Show          off
-          Position      [280, 340]
+          Position      [330, 330]
           Direction     right
           Flipped       off
           LabelPosition south
+          Frame         [-2, -180; 7, 180]
           Parameter {
             Variable      "Width"
             Value         "[2 2 1 1 1]"
@@ -1060,7 +1061,7 @@ Plecs {
           Type          CScript
           Name          "Regler"
           Show          on
-          Position      [390, 340]
+          Position      [470, 330]
           Direction     up
           Flipped       off
           LabelPosition south
@@ -1170,7 +1171,7 @@ Plecs {
           Type          SignalDemux
           Name          "Demux"
           Show          off
-          Position      [480, 340]
+          Position      [570, 330]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -1184,7 +1185,7 @@ Plecs {
           Type          Goto
           Name          "Goto dA"
           Show          off
-          Position      [540, 330]
+          Position      [630, 320]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -1203,7 +1204,7 @@ Plecs {
           Type          Goto
           Name          "Goto dB"
           Show          off
-          Position      [540, 340]
+          Position      [630, 330]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -1222,7 +1223,7 @@ Plecs {
           Type          Goto
           Name          "Goto en"
           Show          off
-          Position      [540, 350]
+          Position      [630, 340]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -1241,7 +1242,7 @@ Plecs {
           Type          Scope
           Name          "Scope Regler"
           Show          on
-          Position      [560, 450]
+          Position      [630, 490]
           Direction     up
           Flipped       off
           LabelPosition south
@@ -1291,13 +1292,14 @@ Plecs {
           Type          Event
           SrcComponent  "HRTIM Master"
           SrcTerminal   4
-          Points        [640, 60]
+          Points        [910, 60; 910, 140]
           Branch {
+            Points        [840, 140]
             DstComponent  "TU B (SW_A)"
             DstTerminal   3
           }
           Branch {
-            Points        [760, 60; 760, 260; 640, 260]
+            Points        [910, 320; 840, 320]
             DstComponent  "TU C (SW_B)"
             DstTerminal   3
           }
@@ -1306,6 +1308,7 @@ Plecs {
           Type          Signal
           SrcComponent  "From en dA"
           SrcTerminal   1
+          Points        [770, 155; 770, 180]
           DstComponent  "TU B (SW_A)"
           DstTerminal   2
         }
@@ -1320,6 +1323,7 @@ Plecs {
           Type          Signal
           SrcComponent  "Phase dA"
           SrcTerminal   1
+          Points        [770, 225; 770, 200]
           DstComponent  "TU B (SW_A)"
           DstTerminal   4
         }
@@ -1327,6 +1331,7 @@ Plecs {
           Type          Signal
           SrcComponent  "From en dB"
           SrcTerminal   1
+          Points        [770, 335; 770, 360]
           DstComponent  "TU C (SW_B)"
           DstTerminal   2
         }
@@ -1341,6 +1346,7 @@ Plecs {
           Type          Signal
           SrcComponent  "Phase dB"
           SrcTerminal   1
+          Points        [770, 405; 770, 380]
           DstComponent  "TU C (SW_B)"
           DstTerminal   4
         }
@@ -1348,30 +1354,30 @@ Plecs {
           Type          Event
           SrcComponent  "TU B (SW_A)"
           SrcTerminal   6
-          Points        [710, 145; 710, 120; 60, 120]
+          Points        [940, 175; 940, 20; 70, 20]
           Branch {
-            Points        [60, 160]
+            Points        [70, 105]
             Branch {
-              Points        [120, 160]
+              Points        [140, 105]
               DstComponent  "ADC1"
               DstTerminal   3
             }
             Branch {
-              Points        [60, 230]
+              Points        [70, 195]
               Branch {
-                Points        [120, 230]
+                Points        [140, 195]
                 DstComponent  "ADC2"
                 DstTerminal   3
               }
               Branch {
-                Points        [60, 300]
+                Points        [70, 285]
                 Branch {
-                  Points        [120, 300]
+                  Points        [140, 285]
                   DstComponent  "ADC3"
                   DstTerminal   3
                 }
                 Branch {
-                  Points        [60, 370; 120, 370]
+                  Points        [70, 375; 140, 375]
                   DstComponent  "ADC5"
                   DstTerminal   3
                 }
@@ -1381,9 +1387,10 @@ Plecs {
         }
         Connection {
           Type          Event
-          SrcComponent  "ADC3"
+          SrcComponent  "ADC5"
           SrcTerminal   2
-          DstComponent  "Control Task\nTrigger"
+          Points        [190, 435; 190, 465]
+          DstComponent  "Control Task"
           DstTerminal   1
         }
         Connection {
@@ -1446,13 +1453,13 @@ Plecs {
           Type          Signal
           SrcComponent  "Mux"
           SrcTerminal   1
-          Points        [320, 340]
+          Points        [375, 330]
           Branch {
             DstComponent  "Regler"
             DstTerminal   1
           }
           Branch {
-            Points        [320, 455]
+            Points        [375, 495]
             DstComponent  "Scope Regler"
             DstTerminal   2
           }
@@ -1461,16 +1468,28 @@ Plecs {
           Type          Signal
           SrcComponent  "Regler"
           SrcTerminal   2
-          Points        [450, 340]
+          Points        [530, 330]
           Branch {
             DstComponent  "Demux"
             DstTerminal   1
           }
           Branch {
-            Points        [450, 445]
+            Points        [530, 485]
             DstComponent  "Scope Regler"
             DstTerminal   1
           }
+        }
+        Annotation {
+          Name          "<html><body><p style=\"color:#555555;\">Messwerte einlesen<br>ADC1: i_LA PA0, u_A PC1<br>ADC2: i_LB PA1, u_M PA4<br>ADC3: u_B PB0, ADC5: u_M PA9 (Plattform)<br>Start in Pulsmitte (TU B)</p></body></html>"
+          Position      [120, 585]
+        }
+        Annotation {
+          Name          "<html><body><p style=\"color:#555555;\">Regler (C-Code)<br>Strom- und Spannungsregler<br>Schutz: |i| &gt; Ilim, u_M &gt; 40 V, u_B &gt; 18 V<br>en = 1 nach USER-Taster</p></body></html>"
+          Position      [470, 255]
+        }
+        Annotation {
+          Name          "<html><body><p style=\"color:#555555;\">PWM 70 kHz, Totzeit 30 ns<br>TU B -&gt; SW_A: PA10 / PA11<br>TU C -&gt; SW_B: PB12 / PB13</p></body></html>"
+          Position      [840, 445]
         }
       }
     }
@@ -2280,7 +2299,7 @@ Plecs {
           }
           Parameter {
             Variable      "offset"
-            Value         "[I0 0 I0 0 0]"
+            Value         "[I0 U0 I0 U0 U0]"
             Show          off
           }
           Parameter {
@@ -2666,6 +2685,18 @@ Plecs {
           SrcTerminal   1
           DstComponent  "Scope Leistungsteil"
           DstTerminal   2
+        }
+        Annotation {
+          Name          "<html><body><p style=\"color:#555555;\">Leistungsteil Split-Pi (A 24 V -&gt; M 30 V -&gt; B 12 V)<br>Lastwechsel: R2 zu/ab mit f_last</p></body></html>"
+          Position      [480, 20]
+        }
+        Annotation {
+          Name          "<html><body><p style=\"color:#555555;\">Gates vom STM32<br>PWM Capture DI_A / DI_B</p></body></html>"
+          Position      [110, 555]
+        }
+        Annotation {
+          Name          "<html><body><p style=\"color:#555555;\">Messwerte -&gt; AO 0...3.3 V<br>wie Plattform-Messkarten</p></body></html>"
+          Position      [440, 540]
         }
       }
     }
@@ -3125,6 +3156,14 @@ Plecs {
       SrcTerminal   1
       DstComponent  "Regler STM32G474"
       DstTerminal   5
+    }
+    Annotation {
+      Name          "<html><body><p style=\"color:#555555;\">Messwerte (AO der RT Box -&gt; ADC STM32)</p></body></html>"
+      Position      [150, 330]
+    }
+    Annotation {
+      Name          "<html><body><p style=\"color:#555555;\">PWM (STM32 -&gt; DI RT Box)</p></body></html>"
+      Position      [405, 140]
     }
     Annotation {
       Name          "<html><body><p>Split-Pi HIL: Leistungsteil auf PLECS RT Box, Regler per Codegen auf STM32G474.<br>Offline simulieren: Ctrl+T. HIL: Leistungsteil -&gt; Coder -&gt; RT Box, Regler -&gt; Coder -&gt; Nucleo.<br>Einstellungen (hw, modus, Pins, Regler): Simulation &gt; Simulation Parameters &gt; Initialization.</p></body></html>"

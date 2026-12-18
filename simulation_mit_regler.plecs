@@ -1499,5 +1499,29 @@ Plecs {
       Name          "<html><body><p>Split-Pi mit Kaskadenregelung (digital, Abtastung f_s).<br>Auswahl fall / modus, Lastsprung, Spannungs- und Sollwertspruenge, Reglerparameter:<br>Simulation &gt; Simulation Parameters &gt; Initialization.</p></body></html>"
       Position      [520, 45]
     }
+    Annotation {
+      Name          "<html><body><p style=\"color:#555555;\">Port A: Quelle 24 V mit Innenwiderstand</p></body></html>"
+      Position      [160, 385]
+    }
+    Annotation {
+      Name          "<html><body><p style=\"color:#555555;\">SW_A / SW_B: Halbbruecken, C_M Zwischenkreis</p></body></html>"
+      Position      [525, 385]
+    }
+    Annotation {
+      Name          "<html><body><p style=\"color:#555555;\">Port B: Last R1, Lastsprung R2</p></body></html>"
+      Position      [900, 385]
+    }
+    Annotation {
+      Name          "<html><body><p style=\"color:#555555;\">Messung, Mittelwert ueber 1 Takt</p></body></html>"
+      Position      [180, 450]
+    }
+    Annotation {
+      Name          "<html><body><p style=\"color:#555555;\">Regler (C-Code)<br>u-Regler -&gt; i-Regler -&gt; D</p></body></html>"
+      Position      [390, 575]
+    }
+    Annotation {
+      Name          "<html><body><p style=\"color:#555555;\">PWM f_s<br>Low-Side: NOT</p></body></html>"
+      Position      [600, 545]
+    }
   }
 }

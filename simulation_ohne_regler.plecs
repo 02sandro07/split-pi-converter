@@ -28,23 +28,7 @@ Plecs {
   AlgebraicLoopWithStateMachineMsg "2"
   AssertionAction "1"
   FixedPointDatatypeOverride "1"
-  InitializationCommands "%% Split-Pi, offene Steuerung (ohne Regler)\n%% Fall"
-" waehlen: 1 = Notebook 01 Kap. 6 (Abbildung 6.4), 2 = Auslegung Notebook 02\n"
-"fall = 1;\n\nif fall == 1\n  UqA = 24;   RiA = 0.05;          % Quelle A\n  U"
-"M  = 40;   UB  = 12;   Rlast = 3;\n  fs  = 100e3;\n  LA  = 47e-6;  LB = 47e-6"
-";  RLA = 0.02;  RLB = 0.02;\n  CA  = 22e-6;  CM = 47e-6;  CB  = 22e-6;\nelse"
-"\n  UqA = 24;   RiA = 0.05;\n  UM  = 30;   UB  = 12;   Rlast = 12^2/10;  % 10"
-" W\n  fs  = 70e3;\n  LA  = 330e-6; LB = 220e-6; RLA = 0.41;  RLB = 0.265;   %"
-" WE-PD 7447707331 / 7447707221\n  CA  = 2.58e-6; CM = 5.9e-6; CB = 8.66e-6;  "
-"% wirksame MLCC-Kapazitaet (DC-Bias)\nend\n\nRon  = 4e-3;              % R_DS"
-",on MOSFET\nphiB = 0;                 % Phasenversatz PWM B gegen A in Grad ("
-"0 = beide Pulse starten gleichzeitig)\n\nDA = UqA/UM;              % Tastgrad"
-" oberer Schalter A\nDB = UB/UM;               % Tastgrad oberer Schalter B\n"
-"\n%% Startwerte = idealer stationaerer Zustand -> kein Hochlauf noetig\nIB = "
-"UB/Rlast;\nIA = UB*IB/UqA;\ndIA = (UM-UqA)*DA/(LA*fs);   % Rippel Spitze-Spit"
-"ze\ndIB = (UM-UB)*DB/(LB*fs);\niLA0 = IA + dIA/2;           % t=0: S1A ein ->"
-" i_LA faellt, Start an der Spitze\niLB0 = IB - dIB/2;           % t=0: S1B ei"
-"n -> i_LB steigt, Start im Tal\nt_end = 3e-3;"
+  InitializationCommands "%% Split-Pi, offene Steuerung (ohne Regler)\n%% Fall waehlen: 1 = Notebook 01 Kap. 6 (Abbildung 6.4), 2 = Auslegung Notebook 02\nfall = 1;\n\nif fall == 1\n  UqA = 24;   RiA = 0.05;          % Quelle A\n  UM  = 40;   UB  = 12;   Rlast = 3;\n  fs  = 100e3;\n  LA  = 47e-6;  LB = 47e-6;  RLA = 0.02;  RLB = 0.02;\n  CA  = 22e-6;  CM = 47e-6;  CB  = 22e-6;\nelse\n  UqA = 24;   RiA = 0.05;\n  UM  = 30;   UB  = 12;   Rlast = 12^2/10;  % 10 W\n  fs  = 70e3;\n  LA  = 330e-6; LB = 220e-6; RLA = 0.41;  RLB = 0.265;   % WE-PD 7447707331 / 7447707221\n  CA  = 2.58e-6; CM = 5.9e-6; CB = 8.66e-6;  % wirksame MLCC-Kapazitaet (DC-Bias)\nend\n\nRon  = 4e-3;              % R_DS,on MOSFET\nphiB = 0;                 % Phasenversatz PWM B gegen A in Grad (0 = beide Pulse starten gleichzeitig)\n\nDA = UqA/UM;              % Tastgrad oberer Schalter A\nDB = UB/UM;               % Tastgrad oberer Schalter B\n\n%% Startwerte = idealer stationaerer Zustand -> kein Hochlauf noetig\nIB = UB/Rlast;\nIA = UB*IB/UqA;\ndIA = (UM-UqA)*DA/(LA*fs);   % Rippel Spitze-Spitze\ndIB = (UM-UB)*DB/(LB*fs);\niLA0 = IA + dIA/2;           % t=0: S1A ein -> i_LA faellt, Start an der Spitze\niLB0 = IB - dIB/2;           % t=0: S1B ein -> i_LB steigt, Start im Tal\nt_end = 3e-3;"
   InitialState  "1"
   SystemState   ""
   JacobianComputation "2"
@@ -69,24 +53,8 @@ Plecs {
   AlgebraicLoopTolerance "1e-6"
   ScriptsDialogGeometry ""
   ScriptsDialogSplitterPos "0"
-  MixedSignalSolverBypassOperatingPoint "1"
-  MixedSignalSolverInitialConditions "2"
-  MixedSignalSolverMaxNewtonIterations "25"
-  MixedSignalSolverNumThreads "-1"
-  OperatingPointMaxNewtonIterations "50"
-  OperatingPointRelativeNewtonTolerance "1e-3"
-  OperatingPointAbsoluteNewtonTolerance "1e-12"
-  OperatingPointNodalVoltageNewtonTolerance "1e-6"
-  SpiceTemperature "27"
-  SpiceShuntGMin "0"
-  SpiceInductorRPar "0"
-  SpiceInductorRSer "0"
-  SpiceCapacitorGPar "0"
-  NetlistParserDetails "2"
-  InvalidNetlistFunctionEvaluationMsg "1"
-  IncompatibleInitialConditionMsg "2"
   Schematic {
-    Location      [0, 65; 1512, 871]
+    Location      [0, 50; 1150, 880]
     ZoomFactor    1
     SliderPosition [0, 0]
     ShowBrowser   off
@@ -95,7 +63,7 @@ Plecs {
       Type          DCVoltageSource
       Name          "UqA"
       Show          on
-      Position      [180, 350]
+      Position      [40, 265]
       Direction     down
       Flipped       on
       LabelPosition west
@@ -109,7 +77,7 @@ Plecs {
       Type          Resistor
       Name          "RiA"
       Show          on
-      Position      [230, 285]
+      Position      [90, 200]
       Direction     left
       Flipped       off
       LabelPosition north
@@ -123,7 +91,7 @@ Plecs {
       Type          Capacitor
       Name          "CA"
       Show          on
-      Position      [280, 350]
+      Position      [140, 265]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -142,7 +110,7 @@ Plecs {
       Type          Inductor
       Name          "LA"
       Show          on
-      Position      [340, 285]
+      Position      [200, 200]
       Direction     left
       Flipped       off
       LabelPosition north
@@ -161,7 +129,7 @@ Plecs {
       Type          Resistor
       Name          "RLA"
       Show          on
-      Position      [400, 285]
+      Position      [260, 200]
       Direction     left
       Flipped       off
       LabelPosition north
@@ -175,7 +143,7 @@ Plecs {
       Type          MosfetWithDiode
       Name          "S1A"
       Show          on
-      Position      [470, 215]
+      Position      [330, 130]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -214,7 +182,7 @@ Plecs {
       Type          MosfetWithDiode
       Name          "S2A"
       Show          on
-      Position      [470, 350]
+      Position      [330, 265]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -253,7 +221,7 @@ Plecs {
       Type          Capacitor
       Name          "CM"
       Show          on
-      Position      [560, 280]
+      Position      [420, 195]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -272,7 +240,7 @@ Plecs {
       Type          MosfetWithDiode
       Name          "S1B"
       Show          on
-      Position      [660, 215]
+      Position      [520, 130]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -311,7 +279,7 @@ Plecs {
       Type          MosfetWithDiode
       Name          "S2B"
       Show          on
-      Position      [660, 350]
+      Position      [520, 265]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -350,7 +318,7 @@ Plecs {
       Type          Inductor
       Name          "LB"
       Show          on
-      Position      [730, 285]
+      Position      [590, 200]
       Direction     left
       Flipped       off
       LabelPosition north
@@ -369,7 +337,7 @@ Plecs {
       Type          Resistor
       Name          "RLB"
       Show          on
-      Position      [790, 285]
+      Position      [650, 200]
       Direction     left
       Flipped       off
       LabelPosition north
@@ -383,7 +351,7 @@ Plecs {
       Type          Capacitor
       Name          "CB"
       Show          on
-      Position      [850, 350]
+      Position      [710, 265]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -402,7 +370,7 @@ Plecs {
       Type          Resistor
       Name          "Rlast"
       Show          on
-      Position      [920, 350]
+      Position      [780, 265]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -416,7 +384,7 @@ Plecs {
       Type          From
       Name          "From_S1A"
       Show          off
-      Position      [420, 215]
+      Position      [280, 130]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -430,28 +398,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          From
       Name          "From_S2A"
       Show          off
-      Position      [420, 350]
+      Position      [280, 265]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -465,28 +417,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          From
       Name          "From_S1B"
       Show          off
-      Position      [610, 215]
+      Position      [470, 130]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -500,28 +436,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          From
       Name          "From_S2B"
       Show          off
-      Position      [610, 350]
+      Position      [470, 265]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -535,28 +455,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          Constant
       Name          "DA"
       Show          on
-      Position      [210, 515]
+      Position      [70, 430]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -577,7 +481,7 @@ Plecs {
       SrcComponent  "Components/Control/Modulators/Sawtooth PWM"
       Name          "PWM A"
       Show          on
-      Position      [300, 515]
+      Position      [160, 430]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -627,7 +531,7 @@ Plecs {
       Type          LogicalOperator
       Name          "NOT A"
       Show          off
-      Position      [380, 555]
+      Position      [240, 470]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -646,7 +550,7 @@ Plecs {
       Type          Goto
       Name          "Goto_gA"
       Show          off
-      Position      [460, 515]
+      Position      [320, 430]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -660,28 +564,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "3"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          Goto
       Name          "Goto_gA_n"
       Show          off
-      Position      [460, 555]
+      Position      [320, 470]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -695,28 +583,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "3"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          Constant
       Name          "DB"
       Show          on
-      Position      [210, 605]
+      Position      [70, 520]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -737,7 +609,7 @@ Plecs {
       SrcComponent  "Components/Control/Modulators/Sawtooth PWM"
       Name          "PWM B"
       Show          on
-      Position      [300, 605]
+      Position      [160, 520]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -787,7 +659,7 @@ Plecs {
       Type          LogicalOperator
       Name          "NOT B"
       Show          off
-      Position      [380, 645]
+      Position      [240, 560]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -806,7 +678,7 @@ Plecs {
       Type          Goto
       Name          "Goto_gB"
       Show          off
-      Position      [460, 605]
+      Position      [320, 520]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -820,28 +692,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "3"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          Goto
       Name          "Goto_gB_n"
       Show          off
-      Position      [460, 645]
+      Position      [320, 560]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -855,28 +711,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "3"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          PlecsProbe
       Name          "Gates oben"
       Show          on
-      Position      [660, 505]
+      Position      [520, 420]
       Direction     right
       Flipped       off
       LabelPosition west
@@ -895,7 +735,7 @@ Plecs {
       Type          PlecsProbe
       Name          "Schaltknoten"
       Show          on
-      Position      [660, 540]
+      Position      [520, 455]
       Direction     right
       Flipped       off
       LabelPosition west
@@ -914,7 +754,7 @@ Plecs {
       Type          PlecsProbe
       Name          "Spulenstroeme"
       Show          on
-      Position      [660, 575]
+      Position      [520, 490]
       Direction     right
       Flipped       off
       LabelPosition west
@@ -933,7 +773,7 @@ Plecs {
       Type          PlecsProbe
       Name          "Strom CM"
       Show          on
-      Position      [660, 610]
+      Position      [520, 525]
       Direction     right
       Flipped       off
       LabelPosition west
@@ -947,7 +787,7 @@ Plecs {
       Type          PlecsProbe
       Name          "uM"
       Show          on
-      Position      [660, 645]
+      Position      [520, 560]
       Direction     right
       Flipped       off
       LabelPosition west
@@ -961,7 +801,7 @@ Plecs {
       Type          PlecsProbe
       Name          "uA, uB"
       Show          on
-      Position      [660, 680]
+      Position      [520, 595]
       Direction     right
       Flipped       off
       LabelPosition west
@@ -980,25 +820,11 @@ Plecs {
       Type          Scope
       Name          "Scope"
       Show          on
-      Position      [820, 595]
+      Position      [680, 510]
       Direction     up
       Flipped       off
       LabelPosition south
-      Frame         [-15, -35; 15, 35]
-      Location      [0, 65; 1512, 898]
-      State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAbwBvA"
-"G0AQQByAGUAYQAAAAAA/////wAAAPwA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
-"///wAAAGYA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABmAP///wAAAAMAAAAAAAAAAPw"
-"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAAA/AP///wAABegAAAMlAAAA"
-"BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
-"AAAAA=="
-      SavedViews    "AAAAAgAAAAA="
-      HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":196,\"Labels\":[],"
-"\"VisualIdxs\":[]}"
-      PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      Location      [100, 100; 900, 1000]
       Axes          "6"
       TimeRange     "0"
       ScrollingMode "1"
@@ -1015,6 +841,7 @@ Plecs {
         MaxValue      1
         Signals       {}
         SignalTypes   [ ]
+        AxisLabel     ""
         Untangle      1
         KeepBaseline  off
         BaselineValue 0
@@ -1079,79 +906,12 @@ Plecs {
         KeepBaseline  off
         BaselineValue 0
       }
-      Fourier {
-        SingleXAxis       on
-        AxisLabel         "Frequency / Hz"
-        Scaling           0
-        PhaseDisplay      0
-        ShowFourierLegend off
-        Axis {
-          Name          ""
-          AutoScale     1
-          MinValue      0
-          MaxValue      1
-          Signals       {}
-          Untangle      0
-          KeepBaseline  off
-          BaselineValue 0
-        }
-        Axis {
-          Name          ""
-          AutoScale     1
-          MinValue      0
-          MaxValue      1
-          Signals       {}
-          Untangle      0
-          KeepBaseline  off
-          BaselineValue 0
-        }
-        Axis {
-          Name          ""
-          AutoScale     1
-          MinValue      0
-          MaxValue      1
-          Signals       {}
-          Untangle      0
-          KeepBaseline  off
-          BaselineValue 0
-        }
-        Axis {
-          Name          ""
-          AutoScale     1
-          MinValue      0
-          MaxValue      1
-          Signals       {}
-          Untangle      0
-          KeepBaseline  off
-          BaselineValue 0
-        }
-        Axis {
-          Name          ""
-          AutoScale     1
-          MinValue      0
-          MaxValue      1
-          Signals       {}
-          Untangle      0
-          KeepBaseline  off
-          BaselineValue 0
-        }
-        Axis {
-          Name          ""
-          AutoScale     1
-          MinValue      0
-          MaxValue      1
-          Signals       {}
-          Untangle      0
-          KeepBaseline  off
-          BaselineValue 0
-        }
-      }
     }
     Connection {
       Type          Wire
       SrcComponent  "UqA"
       SrcTerminal   1
-      Points        [180, 285]
+      Points        [40, 200]
       DstComponent  "RiA"
       DstTerminal   1
     }
@@ -1159,7 +919,7 @@ Plecs {
       Type          Wire
       SrcComponent  "RiA"
       SrcTerminal   2
-      Points        [280, 285]
+      Points        [140, 200]
       Branch {
         DstComponent  "CA"
         DstTerminal   1
@@ -1180,7 +940,7 @@ Plecs {
       Type          Wire
       SrcComponent  "RLA"
       SrcTerminal   2
-      Points        [470, 285]
+      Points        [330, 200]
       Branch {
         DstComponent  "S1A"
         DstTerminal   2
@@ -1194,13 +954,13 @@ Plecs {
       Type          Wire
       SrcComponent  "S1A"
       SrcTerminal   1
-      Points        [470, 145; 560, 145]
+      Points        [330, 60; 420, 60]
       Branch {
         DstComponent  "CM"
         DstTerminal   1
       }
       Branch {
-        Points        [660, 145]
+        Points        [520, 60]
         DstComponent  "S1B"
         DstTerminal   1
       }
@@ -1209,7 +969,7 @@ Plecs {
       Type          Wire
       SrcComponent  "LB"
       SrcTerminal   1
-      Points        [660, 285]
+      Points        [520, 200]
       Branch {
         DstComponent  "S1B"
         DstTerminal   2
@@ -1230,13 +990,13 @@ Plecs {
       Type          Wire
       SrcComponent  "RLB"
       SrcTerminal   2
-      Points        [850, 285]
+      Points        [710, 200]
       Branch {
         DstComponent  "CB"
         DstTerminal   1
       }
       Branch {
-        Points        [920, 285]
+        Points        [780, 200]
         DstComponent  "Rlast"
         DstTerminal   1
       }
@@ -1245,37 +1005,37 @@ Plecs {
       Type          Wire
       SrcComponent  "UqA"
       SrcTerminal   2
-      Points        [180, 415; 280, 415]
+      Points        [40, 330; 140, 330]
       Branch {
         DstComponent  "CA"
         DstTerminal   2
       }
       Branch {
-        Points        [470, 415]
+        Points        [330, 330]
         Branch {
           DstComponent  "S2A"
           DstTerminal   2
         }
         Branch {
-          Points        [560, 415]
+          Points        [420, 330]
           Branch {
             DstComponent  "CM"
             DstTerminal   2
           }
           Branch {
-            Points        [660, 415]
+            Points        [520, 330]
             Branch {
               DstComponent  "S2B"
               DstTerminal   2
             }
             Branch {
-              Points        [850, 415]
+              Points        [710, 330]
               Branch {
                 DstComponent  "CB"
                 DstTerminal   2
               }
               Branch {
-                Points        [920, 415]
+                Points        [780, 330]
                 DstComponent  "Rlast"
                 DstTerminal   2
               }
@@ -1323,13 +1083,13 @@ Plecs {
       Type          Signal
       SrcComponent  "PWM A"
       SrcTerminal   1
-      Points        [340, 515]
+      Points        [200, 430]
       Branch {
         DstComponent  "Goto_gA"
         DstTerminal   1
       }
       Branch {
-        Points        [340, 555]
+        Points        [200, 470]
         DstComponent  "NOT A"
         DstTerminal   2
       }
@@ -1352,13 +1112,13 @@ Plecs {
       Type          Signal
       SrcComponent  "PWM B"
       SrcTerminal   1
-      Points        [340, 605]
+      Points        [200, 520]
       Branch {
         DstComponent  "Goto_gB"
         DstTerminal   1
       }
       Branch {
-        Points        [340, 645]
+        Points        [200, 560]
         DstComponent  "NOT B"
         DstTerminal   2
       }
@@ -1374,7 +1134,7 @@ Plecs {
       Type          Signal
       SrcComponent  "Gates oben"
       SrcTerminal   1
-      Points        [780, 505; 780, 570]
+      Points        [640, 420; 640, 485]
       DstComponent  "Scope"
       DstTerminal   1
     }
@@ -1382,7 +1142,7 @@ Plecs {
       Type          Signal
       SrcComponent  "Schaltknoten"
       SrcTerminal   1
-      Points        [768, 540; 768, 580]
+      Points        [628, 455; 628, 495]
       DstComponent  "Scope"
       DstTerminal   2
     }
@@ -1390,7 +1150,7 @@ Plecs {
       Type          Signal
       SrcComponent  "Spulenstroeme"
       SrcTerminal   1
-      Points        [756, 575; 756, 590]
+      Points        [616, 490; 616, 505]
       DstComponent  "Scope"
       DstTerminal   3
     }
@@ -1398,7 +1158,7 @@ Plecs {
       Type          Signal
       SrcComponent  "Strom CM"
       SrcTerminal   1
-      Points        [756, 610; 756, 600]
+      Points        [616, 525; 616, 515]
       DstComponent  "Scope"
       DstTerminal   4
     }
@@ -1406,7 +1166,7 @@ Plecs {
       Type          Signal
       SrcComponent  "uM"
       SrcTerminal   1
-      Points        [768, 645; 768, 610]
+      Points        [628, 560; 628, 525]
       DstComponent  "Scope"
       DstTerminal   5
     }
@@ -1414,15 +1174,33 @@ Plecs {
       Type          Signal
       SrcComponent  "uA, uB"
       SrcTerminal   1
-      Points        [780, 680; 780, 620]
+      Points        [640, 595; 640, 535]
       DstComponent  "Scope"
       DstTerminal   6
     }
     Annotation {
-      Name          "<html><body><p>Split-Pi, offene Steuerung (ohne Regler). "
-"Parameter und Fall-Auswahl: Simulation &gt; Simulation Parameters &gt; Initia"
-"lization. Phasenversatz PWM B: Variable phiB (Grad).</p></body></html>"
-      Position      [560, 100]
-    } 
+      Name          "<html><body><p>Split-Pi, offene Steuerung (ohne Regler).<br>Parameter und Fall-Auswahl: Simulation &gt; Simulation Parameters &gt; Initialization.<br>Phasenversatz PWM B: Variable phiB (Grad).</p></body></html>"
+      Position      [420, 15]
+    }
+    Annotation {
+      Name          "<html><body><p style=\"color:#555555;\">Port A: Quelle 24 V mit Innenwiderstand</p></body></html>"
+      Position      [170, 360]
+    }
+    Annotation {
+      Name          "<html><body><p style=\"color:#555555;\">SW_A / SW_B: Halbbruecken, C_M Zwischenkreis</p></body></html>"
+      Position      [420, 360]
+    }
+    Annotation {
+      Name          "<html><body><p style=\"color:#555555;\">Port B: Last Rlast</p></body></html>"
+      Position      [760, 360]
+    }
+    Annotation {
+      Name          "<html><body><p style=\"color:#555555;\">feste Tastgrade D_A, D_B -> PWM f_s<br>Low-Side: NOT</p></body></html>"
+      Position      [180, 600]
+    }
+    Annotation {
+      Name          "<html><body><p style=\"color:#555555;\">Messung -> Scope</p></body></html>"
+      Position      [520, 640]
+    }
   }
 }
