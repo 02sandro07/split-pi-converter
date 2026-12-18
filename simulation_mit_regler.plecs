@@ -792,7 +792,7 @@ Plecs {
       Name          "Demux"
       Show          off
       Position      [470, 500]
-      Direction     right
+      Direction     left
       Flipped       off
       LabelPosition east
       Parameter {
@@ -806,7 +806,7 @@ Plecs {
       Name          "Demux D"
       Show          off
       Position      [520, 460]
-      Direction     right
+      Direction     left
       Flipped       off
       LabelPosition east
       Parameter {

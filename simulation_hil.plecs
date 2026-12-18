@@ -1172,7 +1172,7 @@ Plecs {
           Name          "Demux"
           Show          off
           Position      [570, 330]
-          Direction     right
+          Direction     left
           Flipped       off
           LabelPosition south
           Parameter {
@@ -1481,7 +1481,7 @@ Plecs {
         }
         Annotation {
           Name          "<html><body><p style=\"color:#555555;\">Messwerte einlesen<br>ADC1: i_LA PA0, u_A PC1<br>ADC2: i_LB PA1, u_M PA4<br>ADC3: u_B PB0, ADC5: u_M PA9 (Plattform)<br>Start in Pulsmitte (TU B)</p></body></html>"
-          Position      [120, 585]
+          Position      [185, 590]
         }
         Annotation {
           Name          "<html><body><p style=\"color:#555555;\">Regler (C-Code)<br>Strom- und Spannungsregler<br>Schutz: |i| &gt; Ilim, u_M &gt; 40 V, u_B &gt; 18 V<br>en = 1 nach USER-Taster</p></body></html>"
@@ -1977,7 +1977,7 @@ Plecs {
           Name          "Demux SW_A"
           Show          off
           Position      [140, 420]
-          Direction     right
+          Direction     left
           Flipped       off
           LabelPosition south
           Parameter {
@@ -2070,7 +2070,7 @@ Plecs {
           Name          "Demux SW_B"
           Show          off
           Position      [140, 500]
-          Direction     right
+          Direction     left
           Flipped       off
           LabelPosition south
           Parameter {
@@ -2676,6 +2676,7 @@ Plecs {
           Type          Signal
           SrcComponent  "Spannungen"
           SrcTerminal   1
+          Points        [690, 420; 690, 445]
           DstComponent  "Scope Leistungsteil"
           DstTerminal   1
         }
@@ -2683,6 +2684,7 @@ Plecs {
           Type          Signal
           SrcComponent  "Stroeme"
           SrcTerminal   1
+          Points        [690, 470; 690, 455]
           DstComponent  "Scope Leistungsteil"
           DstTerminal   2
         }
@@ -2756,7 +2758,7 @@ Plecs {
       Name          "Demux AO"
       Show          off
       Position      [740, 200]
-      Direction     right
+      Direction     left
       Flipped       off
       LabelPosition south
       Parameter {
@@ -3162,8 +3164,8 @@ Plecs {
       Position      [150, 330]
     }
     Annotation {
-      Name          "<html><body><p style=\"color:#555555;\">PWM (STM32 -&gt; DI RT Box)</p></body></html>"
-      Position      [405, 140]
+      Name          "<html><body><p style=\"color:#555555;\">PWM STM32<br>-&gt; DI RT Box</p></body></html>"
+      Position      [400, 255]
     }
     Annotation {
       Name          "<html><body><p>Split-Pi HIL: Leistungsteil auf PLECS RT Box, Regler per Codegen auf STM32G474.<br>Offline simulieren: Ctrl+T. HIL: Leistungsteil -&gt; Coder -&gt; RT Box, Regler -&gt; Coder -&gt; Nucleo.<br>Einstellungen (hw, modus, Pins, Regler): Simulation &gt; Simulation Parameters &gt; Initialization.</p></body></html>"
