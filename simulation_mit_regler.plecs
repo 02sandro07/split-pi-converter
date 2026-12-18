@@ -28,40 +28,7 @@ Plecs {
   AlgebraicLoopWithStateMachineMsg "2"
   AssertionAction "1"
   FixedPointDatatypeOverride "1"
-  InitializationCommands "%% Split-Pi mit Regelung\n%% ---------- Auswahl\nfal"
-"l  = 2;   % 1 = Notebook 01 Kap. 6 (40 V, 100 kHz, 47 uH), 2 = Auslegung (30 "
-"V, 70 kHz)\nmodus = 1;   % 1 = A regelt u_M, B regelt u_B\n             % 2 ="
-" S1A dauerhaft ein (u_M = u_A), nur B regelt u_B, mit aktiver Daempfung\n\nif"
-" fall == 1\n  UqA = 24;   RiA = 0.05;          % Quelle A\n  UM  = 40;   UB  "
-"= 12;   Pn = 48; % Nennleistung (Kap. 6: 3 Ohm)\n  fs  = 100e3;\n  LA  = 47e-"
-"6;  LB = 47e-6;  RLA = 0.02;  RLB = 0.02;\n  CA  = 22e-6;  CM = 47e-6;  CB  ="
-" 22e-6;\nelse\n  UqA = 24;   RiA = 0.05;\n  UM  = 30;   UB  = 12;   Pn = 10;"
-"\n  fs  = 70e3;\n  LA  = 330e-6; LB = 220e-6; RLA = 0.41;  RLB = 0.265;   % W"
-"E-PD 7447707331 / 7447707221\n  CA  = 2.58e-6; CM = 5.9e-6; CB = 8.66e-6;  % "
-"wirksame MLCC-Kapazitaet (DC-Bias)\nend\nRon = 4e-3;                % R_DS,on"
-" MOSFET\n\n%% ---------- Stoerungen und Sollwerte (zum Spielen)\nP1 = 0.5*Pn;"
-"  P2 = Pn;  t_last = 5e-3;   % Lastsprung P1 -> P2 bei t_last (auch P2 < P1 g"
-"eht)\nUqA2 = 20;    t_uA  = 10e-3;             % Sprung Quellspannung A: UqA "
-"-> UqA2\nUB2  = 10;    t_UB  = 15e-3;             % Sollwertsprung u_B: UB ->"
-" UB2\nUM2  = UM;    t_UM  = 18e-3;             % Sollwertsprung u_M (nur modu"
-"s 1): UM -> UM2\nt_end = 20e-3;\n\n%% ---------- Regler (digital, Abtastung m"
-"it fs, Messwerte = Mittelwert ueber eine Taktperiode)\nfcI  = fs/15;         "
-"     % Durchtritt Stromregler\nfcUB = fs/30;              % Durchtritt Spannu"
-"ngsregler u_B\nfcUM = fs/70;              % Durchtritt Spannungsregler u_M\nk"
-"pIA = 2*pi*fcI*LA;   kiIA = kpIA*2*pi*fcI/5;\nkpIB = 2*pi*fcI*LB;   kiIB = kp"
-"IB*2*pi*fcI/5;\nkpUB = 2*pi*fcUB*CB;  kiUB = kpUB*2*pi*fcUB/4;\nkpUM = 2*pi*f"
-"cUM*CM;  kiUM = kpUM*2*pi*fcUM/4;\nImax = 2.5*Pn/UB;          % Strombegrenzu"
-"ng i_LB\nZ0   = sqrt(LA/(CM+CA));   % Kennwiderstand L_A - (C_M + C_A)\nkd   "
-"= 0.6/Z0;             % aktive Daempfung (modus 2) in A/V; stabil etwa 0.4/Z0"
-" ... 1.0/Z0, 0 = aus -> schwingt auf\nf0   = 1/(2*pi*sqrt(LA*(CM+CA)));      "
-"  % Resonanzfrequenz\nad   = exp(-2*pi*f0/5/fs);               % Tiefpass fue"
-"r Daempfung\n\n%% ---------- Last und Startwerte (eingeschwungen bei P1)\nR1 "
-" = UB^2/min(P1,P2);  R2 = UB^2/max(abs(P2-P1),1e-6);\nsw1 = P1 > P2;  sw2 = P"
-"2 > P1;           % Schalter der Zusatzlast vor / nach dem Sprung\nIB  = P1/U"
-"B;  IA = P1/UqA;  uA0 = UqA - RiA*IA;\nif modus == 1\n  UM0 = UM;   DA0 = uA0"
-"/UM0;  dIA = (UM0-uA0)*DA0/(LA*fs);\nelse\n  UM0 = uA0;  DA0 = 1.01;     dIA "
-"= 0;\nend\nDB0  = UB/UM0;  dIB = (UM0-UB)*DB0/(LB*fs);\niLA0 = IA + dIA/2;   "
-"iLB0 = IB - dIB/2;\nstart = [DA0 DB0 IA IB RLA*IA RLB*IB UM0];"
+  InitializationCommands "%% Split-Pi mit Regelung\n%% ---------- Auswahl\nfall  = 2;   % 1 = Notebook 01 Kap. 6 (40 V, 100 kHz, 47 uH), 2 = Auslegung (30 V, 70 kHz)\nmodus = 1;   % 1 = A regelt u_M, B regelt u_B\n             % 2 = S1A dauerhaft ein (u_M = u_A), nur B regelt u_B, mit aktiver Daempfung\n\nif fall == 1\n  UqA = 24;   RiA = 0.05;          % Quelle A\n  UM  = 40;   UB  = 12;   Pn = 48; % Nennleistung (Kap. 6: 3 Ohm)\n  fs  = 100e3;\n  LA  = 47e-6;  LB = 47e-6;  RLA = 0.02;  RLB = 0.02;\n  CA  = 22e-6;  CM = 47e-6;  CB  = 22e-6;\nelse\n  UqA = 24;   RiA = 0.05;\n  UM  = 30;   UB  = 12;   Pn = 10;\n  fs  = 70e3;\n  LA  = 330e-6; LB = 220e-6; RLA = 0.41;  RLB = 0.265;   % WE-PD 7447707331 / 7447707221\n  CA  = 2.58e-6; CM = 5.9e-6; CB = 8.66e-6;  % wirksame MLCC-Kapazitaet (DC-Bias)\nend\nRon = 4e-3;                % R_DS,on MOSFET\n\n%% ---------- Stoerungen und Sollwerte (zum Spielen)\nP1 = 0.5*Pn;  P2 = Pn;  t_last = 5e-3;   % Lastsprung P1 -> P2 bei t_last (auch P2 < P1 geht)\nUqA2 = 20;    t_uA  = 10e-3;             % Sprung Quellspannung A: UqA -> UqA2\nUB2  = 10;    t_UB  = 15e-3;             % Sollwertsprung u_B: UB -> UB2\nUM2  = UM;    t_UM  = 18e-3;             % Sollwertsprung u_M (nur modus 1): UM -> UM2\nt_end = 20e-3;\n\n%% ---------- Regler (digital, Abtastung mit fs, Messwerte = Mittelwert ueber eine Taktperiode)\nfcI  = fs/15;              % Durchtritt Stromregler\nfcUB = fs/30;              % Durchtritt Spannungsregler u_B\nfcUM = fs/70;              % Durchtritt Spannungsregler u_M\nkpIA = 2*pi*fcI*LA;   kiIA = kpIA*2*pi*fcI/5;\nkpIB = 2*pi*fcI*LB;   kiIB = kpIB*2*pi*fcI/5;\nkpUB = 2*pi*fcUB*CB;  kiUB = kpUB*2*pi*fcUB/4;\nkpUM = 2*pi*fcUM*CM;  kiUM = kpUM*2*pi*fcUM/4;\nImax = 2.5*Pn/UB;          % Strombegrenzung i_LB\nZ0   = sqrt(LA/(CM+CA));   % Kennwiderstand L_A - (C_M + C_A)\nkd   = 0.6/Z0;             % aktive Daempfung (modus 2) in A/V; stabil etwa 0.4/Z0 ... 1.0/Z0, 0 = aus -> schwingt auf\nf0   = 1/(2*pi*sqrt(LA*(CM+CA)));        % Resonanzfrequenz\nad   = exp(-2*pi*f0/5/fs);               % Tiefpass fuer Daempfung\n\n%% ---------- Last und Startwerte (eingeschwungen bei P1)\nR1  = UB^2/min(P1,P2);  R2 = UB^2/max(abs(P2-P1),1e-6);\nsw1 = P1 > P2;  sw2 = P2 > P1;           % Schalter der Zusatzlast vor / nach dem Sprung\nIB  = P1/UB;  IA = P1/UqA;  uA0 = UqA - RiA*IA;\nif modus == 1\n  UM0 = UM;   DA0 = uA0/UM0;  dIA = (UM0-uA0)*DA0/(LA*fs);\nelse\n  UM0 = uA0;  DA0 = 1.01;     dIA = 0;\nend\nDB0  = UB/UM0;  dIB = (UM0-UB)*DB0/(LB*fs);\niLA0 = IA + dIA/2;   iLB0 = IB - dIB/2;\nstart = [DA0 DB0 IA IB RLA*IA RLB*IB UM0];"
   InitialState  "1"
   SystemState   ""
   JacobianComputation "2"
@@ -86,24 +53,8 @@ Plecs {
   AlgebraicLoopTolerance "1e-6"
   ScriptsDialogGeometry ""
   ScriptsDialogSplitterPos "0"
-  MixedSignalSolverBypassOperatingPoint "1"
-  MixedSignalSolverInitialConditions "2"
-  MixedSignalSolverMaxNewtonIterations "25"
-  MixedSignalSolverNumThreads "-1"
-  OperatingPointMaxNewtonIterations "50"
-  OperatingPointRelativeNewtonTolerance "1e-3"
-  OperatingPointAbsoluteNewtonTolerance "1e-12"
-  OperatingPointNodalVoltageNewtonTolerance "1e-6"
-  SpiceTemperature "27"
-  SpiceShuntGMin "0"
-  SpiceInductorRPar "0"
-  SpiceInductorRSer "0"
-  SpiceCapacitorGPar "0"
-  NetlistParserDetails "2"
-  InvalidNetlistFunctionEvaluationMsg "1"
-  IncompatibleInitialConditionMsg "2"
   Schematic {
-    Location      [0, 65; 1512, 871]
+    Location      [0, 50; 1150, 820]
     ZoomFactor    1
     SliderPosition [0, 0]
     ShowBrowser   off
@@ -112,10 +63,10 @@ Plecs {
       Type          VoltageSource
       Name          "UqA"
       Show          on
-      Position      [40, 265]
+      Position      [140, 295]
       Direction     down
       Flipped       on
-      LabelPosition west
+      LabelPosition east
       Parameter {
         Variable      "DiscretizationBehavior"
         Value         "2"
@@ -131,7 +82,7 @@ Plecs {
       Type          Step
       Name          "Sprung UqA"
       Show          on
-      Position      [-20, 265]
+      Position      [80, 295]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -160,7 +111,7 @@ Plecs {
       Type          Resistor
       Name          "RiA"
       Show          on
-      Position      [90, 200]
+      Position      [190, 230]
       Direction     left
       Flipped       off
       LabelPosition north
@@ -174,7 +125,7 @@ Plecs {
       Type          Capacitor
       Name          "CA"
       Show          on
-      Position      [140, 265]
+      Position      [240, 295]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -193,7 +144,7 @@ Plecs {
       Type          Inductor
       Name          "LA"
       Show          on
-      Position      [200, 200]
+      Position      [300, 230]
       Direction     left
       Flipped       off
       LabelPosition north
@@ -212,7 +163,7 @@ Plecs {
       Type          Resistor
       Name          "RLA"
       Show          on
-      Position      [260, 200]
+      Position      [360, 230]
       Direction     left
       Flipped       off
       LabelPosition north
@@ -226,7 +177,7 @@ Plecs {
       Type          MosfetWithDiode
       Name          "S1A"
       Show          on
-      Position      [330, 130]
+      Position      [430, 160]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -265,7 +216,7 @@ Plecs {
       Type          MosfetWithDiode
       Name          "S2A"
       Show          on
-      Position      [330, 265]
+      Position      [430, 295]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -304,7 +255,7 @@ Plecs {
       Type          Capacitor
       Name          "CM"
       Show          on
-      Position      [420, 195]
+      Position      [520, 225]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -323,7 +274,7 @@ Plecs {
       Type          MosfetWithDiode
       Name          "S1B"
       Show          on
-      Position      [520, 130]
+      Position      [620, 160]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -362,7 +313,7 @@ Plecs {
       Type          MosfetWithDiode
       Name          "S2B"
       Show          on
-      Position      [520, 265]
+      Position      [620, 295]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -401,7 +352,7 @@ Plecs {
       Type          Inductor
       Name          "LB"
       Show          on
-      Position      [590, 200]
+      Position      [690, 230]
       Direction     left
       Flipped       off
       LabelPosition north
@@ -420,7 +371,7 @@ Plecs {
       Type          Resistor
       Name          "RLB"
       Show          on
-      Position      [650, 200]
+      Position      [750, 230]
       Direction     left
       Flipped       off
       LabelPosition north
@@ -434,7 +385,7 @@ Plecs {
       Type          Capacitor
       Name          "CB"
       Show          on
-      Position      [710, 265]
+      Position      [810, 295]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -453,7 +404,7 @@ Plecs {
       Type          Resistor
       Name          "R1"
       Show          on
-      Position      [780, 265]
+      Position      [880, 295]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -467,7 +418,7 @@ Plecs {
       Type          Resistor
       Name          "R2"
       Show          on
-      Position      [850, 240]
+      Position      [950, 270]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -480,8 +431,8 @@ Plecs {
     Component {
       Type          Switch
       Name          "Lastschalter"
-      Show          on
-      Position      [850, 295]
+      Show          off
+      Position      [950, 325]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -505,7 +456,7 @@ Plecs {
       Type          Step
       Name          "Lastsprung"
       Show          on
-      Position      [930, 295]
+      Position      [1030, 325]
       Direction     left
       Flipped       off
       LabelPosition south
@@ -534,7 +485,7 @@ Plecs {
       Type          From
       Name          "From_S1A"
       Show          off
-      Position      [280, 130]
+      Position      [380, 160]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -548,28 +499,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          From
       Name          "From_S2A"
       Show          off
-      Position      [280, 265]
+      Position      [380, 295]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -583,28 +518,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          From
       Name          "From_S1B"
       Show          off
-      Position      [470, 130]
+      Position      [570, 160]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -618,28 +537,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          From
       Name          "From_S2B"
       Show          off
-      Position      [470, 265]
+      Position      [570, 295]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -653,28 +556,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          PlecsProbe
       Name          "Messung"
       Show          on
-      Position      [40, 460]
+      Position      [140, 490]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -708,7 +595,7 @@ Plecs {
       Type          PeriodicAverage
       Name          "Mittelwert"
       Show          on
-      Position      [120, 460]
+      Position      [220, 490]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -722,7 +609,7 @@ Plecs {
       Type          Step
       Name          "Soll uM"
       Show          on
-      Position      [120, 515]
+      Position      [220, 545]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -751,7 +638,7 @@ Plecs {
       Type          Step
       Name          "Soll uB"
       Show          on
-      Position      [120, 570]
+      Position      [220, 600]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -780,11 +667,10 @@ Plecs {
       Type          SignalMux
       Name          "Mux"
       Show          off
-      Position      [200, 470]
+      Position      [300, 500]
       Direction     right
       Flipped       off
       LabelPosition east
-      Frame         [-2, -15; 7, 15]
       Parameter {
         Variable      "Width"
         Value         "[5 1 1]"
@@ -795,10 +681,11 @@ Plecs {
       Type          CScript
       Name          "Regler"
       Show          on
-      Position      [290, 470]
+      Position      [390, 500]
       Direction     up
       Flipped       off
       LabelPosition south
+      Frame         [-40, -25; 40, 25]
       Parameter {
         Variable      "DialogGeometry"
         Value         ""
@@ -840,14 +727,8 @@ Plecs {
         Show          off
       }
       Parameter {
-        Variable      "TerminalBasedSampleTimes"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
         Variable      "Parameters"
-        Value         "1/fs kpIA kiIA kpIB kiIB kpUM kiUM kpUB kiUB Imax kd ad"
-" modus start"
+        Value         "1/fs kpIA kiIA kpIB kiIB kpUM kiUM kpUB kiUB Imax kd ad modus start"
         Show          off
       }
       Parameter {
@@ -866,92 +747,23 @@ Plecs {
         Show          off
       }
       Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
-      Parameter {
         Variable      "Declarations"
-        Value         "/* Kaskadenregelung Split-Pi\n"
-"   Eingang: [u_A u_M u_B i_LA i_LB U_M,soll U_B,soll] (Mittelwerte der letzte"
-"n Taktperiode)\n"
-"   Ausgang: [D_A D_B i_LA,soll i_LB,soll]\n"
-"   Berechnung zu Beginn jeder Taktperiode, Ausgabe eine Periode spaeter (wie "
-"im Mikrocontroller). */\n"
-"#define TS    ParamRealData(0,0)\n"
-"#define KPIA  ParamRealData(1,0)\n"
-"#define KIIA  ParamRealData(2,0)\n"
-"#define KPIB  ParamRealData(3,0)\n"
-"#define KIIB  ParamRealData(4,0)\n"
-"#define KPUM  ParamRealData(5,0)\n"
-"#define KIUM  ParamRealData(6,0)\n"
-"#define KPUB  ParamRealData(7,0)\n"
-"#define KIUB  ParamRealData(8,0)\n"
-"#define IMAX  ParamRealData(9,0)\n"
-"#define KD    ParamRealData(10,0)\n"
-"#define AD    ParamRealData(11,0)\n"
-"#define MODUS ParamRealData(12,0)\n"
-"#define START(i) ParamRealData(13,i)\n"
-"\n"
-"static double y[4];                       /* Ausgaenge */\n"
-"static double sIA, sIB, sUM, sUB, uMf;    /* Integratoren, Tiefpass u_M */\n"
-"static int n;                             /* Zaehler: erste Perioden ohne gue"
-"ltigen Mittelwert */"
+        Value         "/* Kaskadenregelung Split-Pi\n   Eingang: [u_A u_M u_B i_LA i_LB U_M,soll U_B,soll] (Mittelwerte der letzten Taktperiode)\n   Ausgang: [D_A D_B i_LA,soll i_LB,soll]\n   Berechnung zu Beginn jeder Taktperiode, Ausgabe eine Periode spaeter (wie im Mikrocontroller). */\n#define TS    ParamRealData(0,0)\n#define KPIA  ParamRealData(1,0)\n#define KIIA  ParamRealData(2,0)\n#define KPIB  ParamRealData(3,0)\n#define KIIB  ParamRealData(4,0)\n#define KPUM  ParamRealData(5,0)\n#define KIUM  ParamRealData(6,0)\n#define KPUB  ParamRealData(7,0)\n#define KIUB  ParamRealData(8,0)\n#define IMAX  ParamRealData(9,0)\n#define KD    ParamRealData(10,0)\n#define AD    ParamRealData(11,0)\n#define MODUS ParamRealData(12,0)\n#define START(i) ParamRealData(13,i)\n\nstatic double y[4];                       /* Ausgaenge */\nstatic double sIA, sIB, sUM, sUB, uMf;    /* Integratoren, Tiefpass u_M */\nstatic int n;                             /* Zaehler: erste Perioden ohne gueltigen Mittelwert */"
         Show          off
       }
       Parameter {
         Variable      "StartFcn"
-        Value         "int i;\n"
-"for (i = 0; i < 4; i++) y[i] = START(i);\n"
-"sIA = START(4);  sIB = START(5);  uMf = START(6);\n"
-"sUB = START(3);  sUM = 0;  n = 0;"
+        Value         "int i;\nfor (i = 0; i < 4; i++) y[i] = START(i);\nsIA = START(4);  sIB = START(5);  uMf = START(6);\nsUB = START(3);  sUM = 0;  n = 0;"
         Show          off
       }
       Parameter {
         Variable      "OutputFcn"
-        Value         "int i;\n"
-"for (i = 0; i < 4; i++) Output(i) = y[i];"
+        Value         "int i;\nfor (i = 0; i < 4; i++) Output(i) = y[i];"
         Show          off
       }
       Parameter {
         Variable      "UpdateFcn"
-        Value         "double uA = Input(0), uM = Input(1), uB = Input(2), iA "
-"= Input(3), iB = Input(4);\n"
-"double UMsoll = Input(5), UBsoll = Input(6);\n"
-"double e, vL, d, iBs, iAs;\n"
-"if (n < 2) { n++; return; }               /* Mittelwert erst ab 2. Periode gu"
-"eltig */\n"
-"if (uM < 1) uM = 1;\n"
-"if (uA < 1) uA = 1;\n"
-"\n"
-"/* ---- Seite B: Spannungsregler u_B -> Stromregler i_LB */\n"
-"e = UBsoll - uB;  sUB += KIUB*TS*e;  iBs = KPUB*e + sUB;\n"
-"if (iBs > IMAX) { sUB -= iBs - IMAX; iBs = IMAX; }\n"
-"if (iBs < 0)    { sUB -= iBs;        iBs = 0; }\n"
-"uMf = AD*uMf + (1 - AD)*uM;\n"
-"if (MODUS == 2) iBs += KD*(uM - uMf);     /* aktive Daempfung: B zieht mehr S"
-"trom, wenn u_M steigt */\n"
-"e = iBs - iB;  sIB += KIIB*TS*e;  vL = KPIB*e + sIB;\n"
-"d = (uB + vL)/uM;                         /* Vorsteuerung: L_B di/dt = D_B u_"
-"M - u_B */\n"
-"if (d > 0.95) { sIB -= (d - 0.95)*uM; d = 0.95; }\n"
-"if (d < 0)    { sIB -= d*uM;          d = 0; }\n"
-"y[1] = d;  y[3] = iBs;\n"
-"\n"
-"/* ---- Seite A */\n"
-"if (MODUS == 2) {                          /* S1A dauerhaft ein */\n"
-"  y[0] = 1.01;  y[2] = iA;\n"
-"} else {                                   /* Spannungsregler u_M -> Stromreg"
-"ler i_LA */\n"
-"  e = UMsoll - uM;  sUM += KIUM*TS*e;\n"
-"  iAs = KPUM*e + sUM + uB*iB/uA;           /* Vorsteuerung: Leistung von B */"
-"\n"
-"  e = iAs - iA;  sIA += KIIA*TS*e;  vL = KPIA*e + sIA;\n"
-"  d = (uA - vL)/uM;                        /* L_A di/dt = u_A - D_A u_M */\n"
-"  if (d > 1)    { sIA += (d - 1)*uM;    d = 1; }\n"
-"  if (d < 0.05) { sIA += (d - 0.05)*uM; d = 0.05; }\n"
-"  y[0] = d;  y[2] = iAs;\n"
-"}"
+        Value         "double uA = Input(0), uM = Input(1), uB = Input(2), iA = Input(3), iB = Input(4);\ndouble UMsoll = Input(5), UBsoll = Input(6);\ndouble e, vL, d, iBs, iAs;\nif (n < 2) { n++; return; }               /* Mittelwert erst ab 2. Periode gueltig */\nif (uM < 1) uM = 1;\nif (uA < 1) uA = 1;\n\n/* ---- Seite B: Spannungsregler u_B -> Stromregler i_LB */\ne = UBsoll - uB;  sUB += KIUB*TS*e;  iBs = KPUB*e + sUB;\nif (iBs > IMAX) { sUB -= iBs - IMAX; iBs = IMAX; }\nif (iBs < 0)    { sUB -= iBs;        iBs = 0; }\nuMf = AD*uMf + (1 - AD)*uM;\nif (MODUS == 2) iBs += KD*(uM - uMf);     /* aktive Daempfung: B zieht mehr Strom, wenn u_M steigt */\ne = iBs - iB;  sIB += KIIB*TS*e;  vL = KPIB*e + sIB;\nd = (uB + vL)/uM;                         /* Vorsteuerung: L_B di/dt = D_B u_M - u_B */\nif (d > 0.95) { sIB -= (d - 0.95)*uM; d = 0.95; }\nif (d < 0)    { sIB -= d*uM;          d = 0; }\ny[1] = d;  y[3] = iBs;\n\n/* ---- Seite A */\nif (MODUS == 2) {                          /* S1A dauerhaft ein */\n  y[0] = 1.01;  y[2] = iA;\n} else {                                   /* Spannungsregler u_M -> Stromregler i_LA */\n  e = UMsoll - uM;  sUM += KIUM*TS*e;\n  iAs = KPUM*e + sUM + uB*iB/uA;           /* Vorsteuerung: Leistung von B */\n  e = iAs - iA;  sIA += KIIA*TS*e;  vL = KPIA*e + sIA;\n  d = (uA - vL)/uM;                        /* L_A di/dt = u_A - D_A u_M */\n  if (d > 1)    { sIA += (d - 1)*uM;    d = 1; }\n  if (d < 0.05) { sIA += (d - 0.05)*uM; d = 0.05; }\n  y[0] = d;  y[2] = iAs;\n}"
         Show          off
       }
       Parameter {
@@ -979,11 +791,10 @@ Plecs {
       Type          SignalDemux
       Name          "Demux"
       Show          off
-      Position      [370, 470]
+      Position      [470, 500]
       Direction     right
       Flipped       off
       LabelPosition east
-      Frame         [-2, -10; 7, 10]
       Parameter {
         Variable      "Width"
         Value         "[2 2]"
@@ -994,11 +805,10 @@ Plecs {
       Type          SignalDemux
       Name          "Demux D"
       Show          off
-      Position      [420, 430]
+      Position      [520, 460]
       Direction     right
       Flipped       off
       LabelPosition east
-      Frame         [-2, -10; 7, 10]
       Parameter {
         Variable      "Width"
         Value         "[1 1]"
@@ -1010,7 +820,7 @@ Plecs {
       SrcComponent  "Components/Control/Modulators/Sawtooth PWM"
       Name          "PWM A"
       Show          on
-      Position      [500, 390]
+      Position      [600, 420]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -1060,7 +870,7 @@ Plecs {
       Type          LogicalOperator
       Name          "NOT A"
       Show          off
-      Position      [580, 415]
+      Position      [680, 445]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -1079,7 +889,7 @@ Plecs {
       Type          Goto
       Name          "Goto_gA"
       Show          off
-      Position      [650, 390]
+      Position      [750, 420]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -1093,28 +903,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "3"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          Goto
       Name          "Goto_gA_n"
       Show          off
-      Position      [650, 415]
+      Position      [750, 445]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -1128,29 +922,13 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "3"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          Reference
       SrcComponent  "Components/Control/Modulators/Sawtooth PWM"
       Name          "PWM B"
       Show          on
-      Position      [500, 450]
+      Position      [600, 480]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -1200,7 +978,7 @@ Plecs {
       Type          LogicalOperator
       Name          "NOT B"
       Show          off
-      Position      [580, 475]
+      Position      [680, 505]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -1219,7 +997,7 @@ Plecs {
       Type          Goto
       Name          "Goto_gB"
       Show          off
-      Position      [650, 450]
+      Position      [750, 480]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -1233,28 +1011,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "3"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          Goto
       Name          "Goto_gB_n"
       Show          off
-      Position      [650, 475]
+      Position      [750, 505]
       Direction     right
       Flipped       off
       LabelPosition east
@@ -1268,28 +1030,12 @@ Plecs {
         Value         "1"
         Show          off
       }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "3"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
     }
     Component {
       Type          PlecsProbe
       Name          "Spannungen"
       Show          on
-      Position      [640, 530]
+      Position      [740, 550]
       Direction     right
       Flipped       off
       LabelPosition west
@@ -1313,7 +1059,7 @@ Plecs {
       Type          PlecsProbe
       Name          "Spulenstroeme"
       Show          on
-      Position      [560, 550]
+      Position      [720, 650]
       Direction     right
       Flipped       off
       LabelPosition west
@@ -1332,11 +1078,10 @@ Plecs {
       Type          SignalMux
       Name          "Mux I"
       Show          off
-      Position      [680, 560]
+      Position      [800, 620]
       Direction     right
       Flipped       off
       LabelPosition east
-      Frame         [-2, -10; 7, 10]
       Parameter {
         Variable      "Width"
         Value         "[2 2]"
@@ -1347,24 +1092,11 @@ Plecs {
       Type          Scope
       Name          "Scope"
       Show          on
-      Position      [760, 560]
+      Position      [860, 590]
       Direction     up
       Flipped       off
       LabelPosition south
-      Frame         [-15, -20; 15, 20]
-      Location      [686, 83; 1486, 883]
-      State         "AAAA/wAAAAD9AAAAAgAAAAEAAAC0AAADBPwCAAAAA/sAAAAQAFoAbwBvA"
-"G0AQQByAGUAYQAAAAAA/////wAAAIQA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwgAAAAcAA"
-"ADBAAAAGYA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABmAP///wAAAAMAAAAAAAAAAPw"
-"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAAA/AP///wAAAyAAAAMEAAAA"
-"BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
-"AAAAA=="
-      SavedViews    "AAAAAgAAAAA="
-      HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":196,\"Labels\":[],"
-"\"VisualIdxs\":[]}"
-      PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-"=="
+      Location      [100, 100; 900, 900]
       Axes          "3"
       TimeRange     "0"
       ScrollingMode "1"
@@ -1387,7 +1119,19 @@ Plecs {
         BaselineValue 0
       }
       Axis {
-        Name          "i_LA, i_LB, i_LA,soll, i_LB,soll"
+        Name          "D_A, D_B"
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        AxisLabel     ""
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Axis {
+        Name          "i_LA,soll, i_LB,soll, i_LA, i_LB"
         AutoScale     1
         MinValue      0
         MaxValue      1
@@ -1397,54 +1141,6 @@ Plecs {
         Untangle      0
         KeepBaseline  off
         BaselineValue 0
-      }
-      Axis {
-        Name          "D_A, D_B"
-        AutoScale     1
-        MinValue      0
-        MaxValue      1
-        Signals       {}
-        SignalTypes   [ ]
-        Untangle      0
-        KeepBaseline  off
-        BaselineValue 0
-      }
-      Fourier {
-        SingleXAxis       on
-        AxisLabel         "Frequency / Hz"
-        Scaling           0
-        PhaseDisplay      0
-        ShowFourierLegend off
-        Axis {
-          Name          ""
-          AutoScale     1
-          MinValue      0
-          MaxValue      1
-          Signals       {}
-          Untangle      0
-          KeepBaseline  off
-          BaselineValue 0
-        }
-        Axis {
-          Name          ""
-          AutoScale     1
-          MinValue      0
-          MaxValue      1
-          Signals       {}
-          Untangle      0
-          KeepBaseline  off
-          BaselineValue 0
-        }
-        Axis {
-          Name          ""
-          AutoScale     1
-          MinValue      0
-          MaxValue      1
-          Signals       {}
-          Untangle      0
-          KeepBaseline  off
-          BaselineValue 0
-        }
       }
     }
     Connection {
@@ -1458,7 +1154,7 @@ Plecs {
       Type          Wire
       SrcComponent  "UqA"
       SrcTerminal   1
-      Points        [40, 200]
+      Points        [140, 230]
       DstComponent  "RiA"
       DstTerminal   1
     }
@@ -1466,7 +1162,7 @@ Plecs {
       Type          Wire
       SrcComponent  "RiA"
       SrcTerminal   2
-      Points        [140, 200]
+      Points        [240, 230]
       Branch {
         DstComponent  "CA"
         DstTerminal   1
@@ -1487,7 +1183,7 @@ Plecs {
       Type          Wire
       SrcComponent  "RLA"
       SrcTerminal   2
-      Points        [330, 200]
+      Points        [430, 230]
       Branch {
         DstComponent  "S1A"
         DstTerminal   2
@@ -1501,13 +1197,13 @@ Plecs {
       Type          Wire
       SrcComponent  "S1A"
       SrcTerminal   1
-      Points        [330, 60; 420, 60]
+      Points        [430, 90; 520, 90]
       Branch {
         DstComponent  "CM"
         DstTerminal   1
       }
       Branch {
-        Points        [520, 60]
+        Points        [620, 90]
         DstComponent  "S1B"
         DstTerminal   1
       }
@@ -1516,7 +1212,7 @@ Plecs {
       Type          Wire
       SrcComponent  "LB"
       SrcTerminal   1
-      Points        [520, 200]
+      Points        [620, 230]
       Branch {
         DstComponent  "S1B"
         DstTerminal   2
@@ -1537,19 +1233,19 @@ Plecs {
       Type          Wire
       SrcComponent  "RLB"
       SrcTerminal   2
-      Points        [710, 200]
+      Points        [810, 230]
       Branch {
         DstComponent  "CB"
         DstTerminal   1
       }
       Branch {
-        Points        [780, 200]
+        Points        [880, 230]
         Branch {
           DstComponent  "R1"
           DstTerminal   1
         }
         Branch {
-          Points        [850, 200]
+          Points        [950, 230]
           DstComponent  "R2"
           DstTerminal   1
         }
@@ -1573,43 +1269,43 @@ Plecs {
       Type          Wire
       SrcComponent  "UqA"
       SrcTerminal   2
-      Points        [40, 330; 140, 330]
+      Points        [140, 360; 240, 360]
       Branch {
         DstComponent  "CA"
         DstTerminal   2
       }
       Branch {
-        Points        [330, 330]
+        Points        [430, 360]
         Branch {
           DstComponent  "S2A"
           DstTerminal   2
         }
         Branch {
-          Points        [420, 330]
+          Points        [520, 360]
           Branch {
             DstComponent  "CM"
             DstTerminal   2
           }
           Branch {
-            Points        [520, 330]
+            Points        [620, 360]
             Branch {
               DstComponent  "S2B"
               DstTerminal   2
             }
             Branch {
-              Points        [710, 330]
+              Points        [810, 360]
               Branch {
                 DstComponent  "CB"
                 DstTerminal   2
               }
               Branch {
-                Points        [780, 330]
+                Points        [880, 360]
                 Branch {
                   DstComponent  "R1"
                   DstTerminal   2
                 }
                 Branch {
-                  Points        [850, 330]
+                  Points        [950, 360]
                   DstComponent  "Lastschalter"
                   DstTerminal   2
                 }
@@ -1665,7 +1361,7 @@ Plecs {
       Type          Signal
       SrcComponent  "Soll uM"
       SrcTerminal   1
-      Points        [170, 515; 170, 470]
+      Points        [270, 545; 270, 500]
       DstComponent  "Mux"
       DstTerminal   3
     }
@@ -1673,7 +1369,7 @@ Plecs {
       Type          Signal
       SrcComponent  "Soll uB"
       SrcTerminal   1
-      Points        [180, 570; 180, 480]
+      Points        [280, 600; 280, 510]
       DstComponent  "Mux"
       DstTerminal   4
     }
@@ -1695,23 +1391,23 @@ Plecs {
       Type          Signal
       SrcComponent  "Demux"
       SrcTerminal   2
-      Points        [390, 465]
+      Points        [500, 495]
       Branch {
-        Points        [390, 430]
+        Points        [500, 460]
         DstComponent  "Demux D"
         DstTerminal   1
       }
       Branch {
-        Points        [390, 580; 740, 580; 740, 570]
+        Points        [500, 590]
         DstComponent  "Scope"
-        DstTerminal   3
+        DstTerminal   2
       }
     }
     Connection {
       Type          Signal
       SrcComponent  "Demux D"
       SrcTerminal   2
-      Points        [455, 425; 455, 390]
+      Points        [555, 455; 555, 420]
       DstComponent  "PWM A"
       DstTerminal   2
     }
@@ -1719,13 +1415,13 @@ Plecs {
       Type          Signal
       SrcComponent  "PWM A"
       SrcTerminal   1
-      Points        [545, 390]
+      Points        [645, 420]
       Branch {
         DstComponent  "Goto_gA"
         DstTerminal   1
       }
       Branch {
-        Points        [545, 415]
+        Points        [645, 445]
         DstComponent  "NOT A"
         DstTerminal   2
       }
@@ -1741,7 +1437,7 @@ Plecs {
       Type          Signal
       SrcComponent  "Demux D"
       SrcTerminal   3
-      Points        [460, 435; 460, 450]
+      Points        [560, 465; 560, 480]
       DstComponent  "PWM B"
       DstTerminal   2
     }
@@ -1749,13 +1445,13 @@ Plecs {
       Type          Signal
       SrcComponent  "PWM B"
       SrcTerminal   1
-      Points        [545, 450]
+      Points        [645, 480]
       Branch {
         DstComponent  "Goto_gB"
         DstTerminal   1
       }
       Branch {
-        Points        [545, 475]
+        Points        [645, 505]
         DstComponent  "NOT B"
         DstTerminal   2
       }
@@ -1769,17 +1465,17 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "Spulenstroeme"
-      SrcTerminal   1
-      Points        [640, 550; 640, 555]
+      SrcComponent  "Demux"
+      SrcTerminal   3
+      Points        [490, 505; 490, 615]
       DstComponent  "Mux I"
       DstTerminal   2
     }
     Connection {
       Type          Signal
-      SrcComponent  "Demux"
-      SrcTerminal   3
-      Points        [400, 475; 400, 565]
+      SrcComponent  "Spulenstroeme"
+      SrcTerminal   1
+      Points        [780, 650; 780, 625]
       DstComponent  "Mux I"
       DstTerminal   3
     }
@@ -1787,7 +1483,7 @@ Plecs {
       Type          Signal
       SrcComponent  "Spannungen"
       SrcTerminal   1
-      Points        [720, 530; 720, 550]
+      Points        [830, 550; 830, 580]
       DstComponent  "Scope"
       DstTerminal   1
     }
@@ -1795,15 +1491,13 @@ Plecs {
       Type          Signal
       SrcComponent  "Mux I"
       SrcTerminal   1
+      Points        [820, 620; 820, 600]
       DstComponent  "Scope"
-      DstTerminal   2
+      DstTerminal   3
     }
     Annotation {
-      Name          "<html><body><p>Split-Pi mit Kaskadenregelung (digital, Ab"
-"tastung f_s). Auswahl fall / modus, Lastsprung, Spannungs- und Sollwertspruen"
-"ge, Reglerparameter: Simulation &gt; Simulation Parameters &gt; Initializatio"
-"n.</p></body></html>"
-      Position      [420, 15]
-    } 
+      Name          "<html><body><p>Split-Pi mit Kaskadenregelung (digital, Abtastung f_s).<br>Auswahl fall / modus, Lastsprung, Spannungs- und Sollwertspruenge, Reglerparameter:<br>Simulation &gt; Simulation Parameters &gt; Initialization.</p></body></html>"
+      Position      [520, 45]
+    }
   }
 }

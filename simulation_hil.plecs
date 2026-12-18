@@ -47,7 +47,7 @@ Plecs {
   ScriptsDialogGeometry ""
   ScriptsDialogSplitterPos "0"
   Schematic {
-    Location      [50, 50; 900, 450]
+    Location      [50, 50; 1000, 450]
     ZoomFactor    1
     SliderPosition [0, 0]
     ShowBrowser   off
@@ -56,11 +56,11 @@ Plecs {
       Type          Subsystem
       Name          "Regler STM32G474"
       Show          on
-      Position      [250, 150]
+      Position      [280, 200]
       Direction     up
       Flipped       off
       LabelPosition south
-      Frame         [-70, -40; 70, 40]
+      Frame         [-70, -100; 70, 100]
       TreatAsAtomicUnit on
       SampleTime    "-1"
       TaskingMode "2"
@@ -103,43 +103,43 @@ Plecs {
       MaskIconRotates on
       Terminal {
         Type          Input
-        Position      [-70, -30]
+        Position      [-70, -80]
         Direction     left
         Index         "1"
       }
       Terminal {
         Type          Input
-        Position      [-70, -20]
+        Position      [-70, -40]
         Direction     left
         Index         "2"
       }
       Terminal {
         Type          Input
-        Position      [-70, -10]
+        Position      [-70, 0]
         Direction     left
         Index         "3"
       }
       Terminal {
         Type          Input
-        Position      [-70, 0]
+        Position      [-70, 40]
         Direction     left
         Index         "4"
       }
       Terminal {
         Type          Input
-        Position      [-70, 20]
+        Position      [-70, 80]
         Direction     left
         Index         "5"
       }
       Terminal {
         Type          Output
-        Position      [74, -10]
+        Position      [74, -20]
         Direction     right
         Index         "1"
       }
       Terminal {
         Type          Output
-        Position      [74, 10]
+        Position      [74, 20]
         Direction     right
         Index         "2"
       }
@@ -1478,11 +1478,11 @@ Plecs {
       Type          Subsystem
       Name          "Leistungsteil RT Box"
       Show          on
-      Position      [560, 150]
+      Position      [530, 200]
       Direction     up
       Flipped       off
       LabelPosition south
-      Frame         [-70, -40; 70, 40]
+      Frame         [-70, -60; 70, 60]
       TreatAsAtomicUnit on
       SampleTime    "-1"
       TaskingMode "1"
@@ -1526,13 +1526,13 @@ Plecs {
       MaskIconRotates on
       Terminal {
         Type          Input
-        Position      [-70, -10]
+        Position      [-70, -20]
         Direction     left
         Index         "1"
       }
       Terminal {
         Type          Input
-        Position      [-70, 10]
+        Position      [-70, 20]
         Direction     left
         Index         "2"
       }
@@ -1634,7 +1634,7 @@ Plecs {
           Name          "SW_A"
           Show          on
           Position      [330, 200]
-          Direction     up
+          Direction     down
           Flipped       on
           LabelPosition east
           Frame         [-20, -50; 20, 50]
@@ -2176,36 +2176,86 @@ Plecs {
         }
         Component {
           Type          PlecsProbe
-          Name          "Messung"
+          Name          "i_LA"
           Show          on
-          Position      [360, 440]
+          Position      [330, 400]
+          Direction     right
+          Flipped       off
+          LabelPosition west
+          Probe {
+            Component     "LA"
+            Path          "Leistungsteil RT Box"
+            Signals       {"Inductor current"}
+          }
+        }
+        Component {
+          Type          PlecsProbe
+          Name          "u_A"
+          Show          on
+          Position      [330, 420]
+          Direction     right
+          Flipped       off
+          LabelPosition west
+          Probe {
+            Component     "CA"
+            Path          "Leistungsteil RT Box"
+            Signals       {"Capacitor voltage"}
+          }
+        }
+        Component {
+          Type          PlecsProbe
+          Name          "i_LB"
+          Show          on
+          Position      [330, 440]
+          Direction     right
+          Flipped       off
+          LabelPosition west
+          Probe {
+            Component     "LB"
+            Path          "Leistungsteil RT Box"
+            Signals       {"Inductor current"}
+          }
+        }
+        Component {
+          Type          PlecsProbe
+          Name          "u_M"
+          Show          on
+          Position      [330, 460]
+          Direction     right
+          Flipped       off
+          LabelPosition west
+          Probe {
+            Component     "CM"
+            Path          "Leistungsteil RT Box"
+            Signals       {"Capacitor voltage"}
+          }
+        }
+        Component {
+          Type          PlecsProbe
+          Name          "u_B"
+          Show          on
+          Position      [330, 480]
+          Direction     right
+          Flipped       off
+          LabelPosition west
+          Probe {
+            Component     "CB"
+            Path          "Leistungsteil RT Box"
+            Signals       {"Capacitor voltage"}
+          }
+        }
+        Component {
+          Type          SignalMux
+          Name          "Mux Messung"
+          Show          off
+          Position      [390, 440]
           Direction     right
           Flipped       off
           LabelPosition south
-          Probe {
-            Component     "LA"
-            Path          ""
-            Signals       {"Inductor current"}
-          }
-          Probe {
-            Component     "CA"
-            Path          ""
-            Signals       {"Capacitor voltage"}
-          }
-          Probe {
-            Component     "LB"
-            Path          ""
-            Signals       {"Inductor current"}
-          }
-          Probe {
-            Component     "CM"
-            Path          ""
-            Signals       {"Capacitor voltage"}
-          }
-          Probe {
-            Component     "CB"
-            Path          ""
-            Signals       {"Capacitor voltage"}
+          Parameter {
+            Variable      "Width"
+            Value         "[1 1 1 1 1]"
+            Show          off
           }
         }
         Component {
@@ -2255,30 +2305,6 @@ Plecs {
           }
         }
         Component {
-          Type          ElectricalModelSettings
-          Name          "Electrical\nModel Settings"
-          Show          off
-          Position      [560, 520]
-          Direction     up
-          Flipped       off
-          LabelPosition south
-          Parameter {
-            Variable      "CodeGenSwitchingAlgorithm"
-            Value         "2"
-            Show          off
-          }
-          Parameter {
-            Variable      "CodeGenMatrixCodingStyle"
-            Value         "3"
-            Show          off
-          }
-          Parameter {
-            Variable      "CodeGenTopologies"
-            Value         "[]"
-            Show          off
-          }
-        }
-        Component {
           Type          PlecsProbe
           Name          "Spannungen"
           Show          on
@@ -2288,17 +2314,17 @@ Plecs {
           LabelPosition south
           Probe {
             Component     "CA"
-            Path          ""
+            Path          "Leistungsteil RT Box"
             Signals       {"Capacitor voltage"}
           }
           Probe {
             Component     "CM"
-            Path          ""
+            Path          "Leistungsteil RT Box"
             Signals       {"Capacitor voltage"}
           }
           Probe {
             Component     "CB"
-            Path          ""
+            Path          "Leistungsteil RT Box"
             Signals       {"Capacitor voltage"}
           }
         }
@@ -2312,12 +2338,12 @@ Plecs {
           LabelPosition south
           Probe {
             Component     "LA"
-            Path          ""
+            Path          "Leistungsteil RT Box"
             Signals       {"Inductor current"}
           }
           Probe {
             Component     "LB"
-            Path          ""
+            Path          "Leistungsteil RT Box"
             Signals       {"Inductor current"}
           }
         }
@@ -2587,7 +2613,42 @@ Plecs {
         }
         Connection {
           Type          Signal
-          SrcComponent  "Messung"
+          SrcComponent  "i_LA"
+          SrcTerminal   1
+          DstComponent  "Mux Messung"
+          DstTerminal   2
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "u_A"
+          SrcTerminal   1
+          DstComponent  "Mux Messung"
+          DstTerminal   3
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "i_LB"
+          SrcTerminal   1
+          DstComponent  "Mux Messung"
+          DstTerminal   4
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "u_M"
+          SrcTerminal   1
+          DstComponent  "Mux Messung"
+          DstTerminal   5
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "u_B"
+          SrcTerminal   1
+          DstComponent  "Mux Messung"
+          DstTerminal   6
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Mux Messung"
           SrcTerminal   1
           DstComponent  "AO Messung"
           DstTerminal   1
@@ -2613,8 +2674,8 @@ Plecs {
       SrcComponent  "Components/Control/Delays/Transport Delay"
       Name          "Laufzeit RT Box"
       Show          on
-      Position      [560, 260]
-      Direction     left
+      Position      [680, 200]
+      Direction     up
       Flipped       off
       LabelPosition south
       Frame         [-15, -15; 15, 15]
@@ -2663,8 +2724,8 @@ Plecs {
       Type          SignalDemux
       Name          "Demux AO"
       Show          off
-      Position      [460, 260]
-      Direction     left
+      Position      [740, 200]
+      Direction     right
       Flipped       off
       LabelPosition south
       Parameter {
@@ -2674,10 +2735,105 @@ Plecs {
       }
     }
     Component {
+      Type          Goto
+      Name          "Goto i_LA"
+      Show          off
+      Position      [800, 150]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "i_LA"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Goto
+      Name          "Goto u_A"
+      Show          off
+      Position      [800, 175]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "u_A"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Goto
+      Name          "Goto i_LB"
+      Show          off
+      Position      [800, 200]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "i_LB"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Goto
+      Name          "Goto u_M"
+      Show          off
+      Position      [800, 225]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "u_M"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Goto
+      Name          "Goto u_B"
+      Show          off
+      Position      [800, 250]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "u_B"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
       Type          SignalMux
       Name          "Mux ADC1"
       Show          off
-      Position      [120, 115]
+      Position      [180, 120]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -2691,7 +2847,7 @@ Plecs {
       Type          SignalMux
       Name          "Mux ADC2"
       Show          off
-      Position      [90, 135]
+      Position      [180, 160]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -2702,10 +2858,124 @@ Plecs {
       }
     }
     Component {
+      Type          From
+      Name          "From i_LA"
+      Show          off
+      Position      [120, 100]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "i_LA"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From u_A"
+      Show          off
+      Position      [120, 125]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "u_A"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From i_LB"
+      Show          off
+      Position      [120, 150]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "i_LB"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From u_M"
+      Show          off
+      Position      [120, 172]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "u_M"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From u_B"
+      Show          off
+      Position      [120, 200]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "u_B"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From u_M ADC5"
+      Show          off
+      Position      [120, 240]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "u_M"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
       Type          Step
       Name          "USER Taster"
       Show          on
-      Position      [110, 200]
+      Position      [120, 280]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -2732,6 +3002,83 @@ Plecs {
     }
     Connection {
       Type          Signal
+      SrcComponent  "Demux AO"
+      SrcTerminal   2
+      DstComponent  "Goto i_LA"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Demux AO"
+      SrcTerminal   3
+      DstComponent  "Goto u_A"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Demux AO"
+      SrcTerminal   4
+      DstComponent  "Goto i_LB"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Demux AO"
+      SrcTerminal   5
+      DstComponent  "Goto u_M"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Demux AO"
+      SrcTerminal   6
+      DstComponent  "Goto u_B"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From i_LA"
+      SrcTerminal   1
+      DstComponent  "Mux ADC1"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From u_A"
+      SrcTerminal   1
+      DstComponent  "Mux ADC1"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From i_LB"
+      SrcTerminal   1
+      DstComponent  "Mux ADC2"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From u_M"
+      SrcTerminal   1
+      DstComponent  "Mux ADC2"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From u_B"
+      SrcTerminal   1
+      DstComponent  "Regler STM32G474"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From u_M ADC5"
+      SrcTerminal   1
+      DstComponent  "Regler STM32G474"
+      DstTerminal   4
+    }
+    Connection {
+      Type          Signal
       SrcComponent  "Regler STM32G474"
       SrcTerminal   6
       DstComponent  "Leistungsteil RT Box"
@@ -2748,7 +3095,6 @@ Plecs {
       Type          Signal
       SrcComponent  "Leistungsteil RT Box"
       SrcTerminal   3
-      Points        [680, 150; 680, 260]
       DstComponent  "Laufzeit RT Box"
       DstTerminal   2
     }
@@ -2758,53 +3104,6 @@ Plecs {
       SrcTerminal   1
       DstComponent  "Demux AO"
       DstTerminal   1
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Demux AO"
-      SrcTerminal   2
-      Points        [400, 240; 400, 310; 40, 310; 40, 110]
-      DstComponent  "Mux ADC1"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Demux AO"
-      SrcTerminal   3
-      Points        [410, 250; 410, 320; 50, 320; 50, 120]
-      DstComponent  "Mux ADC1"
-      DstTerminal   3
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Demux AO"
-      SrcTerminal   4
-      Points        [420, 260; 420, 330; 30, 330; 30, 130]
-      DstComponent  "Mux ADC2"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Demux AO"
-      SrcTerminal   5
-      Points        [430, 270; 430, 340; 20, 340; 20, 140]
-      Branch {
-        DstComponent  "Mux ADC2"
-        DstTerminal   3
-      }
-      Branch {
-        Points        [20, 160; 180, 160]
-        DstComponent  "Regler STM32G474"
-        DstTerminal   4
-      }
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Demux AO"
-      SrcTerminal   6
-      Points        [440, 280; 440, 350; 160, 350; 160, 140]
-      DstComponent  "Regler STM32G474"
-      DstTerminal   3
     }
     Connection {
       Type          Signal
@@ -2824,13 +3123,12 @@ Plecs {
       Type          Signal
       SrcComponent  "USER Taster"
       SrcTerminal   1
-      Points        [150, 200; 150, 170]
       DstComponent  "Regler STM32G474"
       DstTerminal   5
     }
     Annotation {
       Name          "<html><body><p>Split-Pi HIL: Leistungsteil auf PLECS RT Box, Regler per Codegen auf STM32G474.<br>Offline simulieren: Ctrl+T. HIL: Leistungsteil -&gt; Coder -&gt; RT Box, Regler -&gt; Coder -&gt; Nucleo.<br>Einstellungen (hw, modus, Pins, Regler): Simulation &gt; Simulation Parameters &gt; Initialization.</p></body></html>"
-      Position      [380, 30]
+      Position      [480, 40]
     }
   }
 }
